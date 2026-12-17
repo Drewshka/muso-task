@@ -1,4 +1,4 @@
-import Autocomplete from "react-google-autocomplete";
+import GigPinPicker from "../GigPinPicker/GigPinPicker";
 import { withRouter } from "react-router-dom";
 import "./FormContent.scss";
 import { Component } from "react";
@@ -20,6 +20,9 @@ const initialState = {
   dateError: "",
   timeError: "",
   categoryError: "",
+  latitude: null,
+  longitude: null,
+  submitError: "",
 };
 
 class FormContent extends Component {
@@ -95,36 +98,51 @@ class FormContent extends Component {
     return true;
   };
 
-  handleSubmit = (event) => {
-    event.preventDefault();
+  handlePinPick = ({ latitude, longitude }) => {
+    this.setState({ latitude, longitude });
+  };
 
-    const isValid = this.validate();
-    if (isValid) {
-      // *clear form
-      this.setState(initialState);
+  handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!this.validate()) return;
+    if (this.state.latitude == null || this.state.longitude == null) {
+      this.setState({ submitError: "Place a pin on the map before posting." });
+      return;
     }
 
-    axios
+    const {
+      name,
+      description,
+      category,
+      venue,
+      address,
+      date,
+      time,
+      latitude,
+      longitude,
+    } = this.state;
 
-      .post(`${apiUrl}/gigs`, {
+    this.setState({ submitError: "" });
+
+    try {
+      await axios.post(`${apiUrl}/gigs`, {
         userID: this.props.user[0].id,
-        gigName: event.target.name.value,
-        description: event.target.description.value,
-        category: event.target.category.value,
-        venue: event.target.venue.value,
-        address: event.target.address.value,
-        date: event.target.date.value,
-        time: event.target.time.value,
-      })
-      .then((response) => {
-        console.log("response: ", response.data);
-        window.location.reload(false);
-      })
-      .catch((error) => {
-        console.log(error.message);
+        gigName: name,
+        description,
+        category,
+        venue,
+        address,
+        date,
+        time,
+        latitude,
+        longitude,
       });
-
-    this.props.history.push("/gigs");
+      this.props.history.push("/gigs");
+    } catch (error) {
+      this.setState({
+        submitError: "Could not save the gig. Please try again.",
+      });
+    }
   };
 
   render() {
@@ -137,8 +155,7 @@ class FormContent extends Component {
           name="myForm"
           action="POST"
           onSubmit={this.handleSubmit}
-          autoComplete="off"
-        >
+          autoComplete="off">
           <article id="container1">
             {/* NAME */}
             <div className="form__container-name">
@@ -155,8 +172,7 @@ class FormContent extends Component {
               <div
                 className="form__container-name-error"
                 id="nameError"
-                name="nameError"
-              >
+                name="nameError">
                 {this.state.nameError}
               </div>
             </div>
@@ -177,8 +193,7 @@ class FormContent extends Component {
               <div
                 className="form__container-description-error"
                 id="descriptionError"
-                name="descriptionError"
-              >
+                name="descriptionError">
                 {this.state.descriptionError}
               </div>
             </div>
@@ -226,8 +241,7 @@ class FormContent extends Component {
               <div
                 className="form__container-category-error"
                 id="categoryError"
-                name="categoryError"
-              >
+                name="categoryError">
                 {this.state.categoryError}
               </div>
             </div>
@@ -249,25 +263,15 @@ class FormContent extends Component {
               <div
                 className="form__container-venue-error"
                 id="venueError"
-                name="venueError"
-              >
+                name="venueError">
                 {this.state.venueError}
               </div>
             </div>
             {/* ADDRESS */}
             <div className="form__container-address">
               <h4 className="form__container-address-title">Address</h4>
-              <Autocomplete
-                apiKey={process.env.REACT_APP_GOOGLE_MAPS_API_KEY}
-                // style={{ width: "90%" }}
-                onPlaceSelected={(place) => {
-                  console.log(place);
-                }}
-                options={{
-                  componentRestrictions: { country: "can" },
-                  fields: ["address_components", "geometry"],
-                  types: ["address"],
-                }}
+              {/* Formally Autocomplete */}
+              <input
                 className="form__container-address-input"
                 type="text"
                 id="address"
@@ -276,11 +280,16 @@ class FormContent extends Component {
                 value={this.state.address}
                 onChange={this.handleChange}
               />
+              <p role="status">
+                {this.state.latitude != null && this.state.longitude != null
+                  ? "Pin selected. Click the map to move it."
+                  : "No pin selected. Click the map below to place one."}
+              </p>
+              <GigPinPicker onPick={this.handlePinPick} />
               <div
                 className="form__container-address-error"
                 id="addressError"
-                name="addressError"
-              >
+                name="addressError">
                 {this.state.addressError}
               </div>
             </div>
@@ -301,8 +310,7 @@ class FormContent extends Component {
               <div
                 className="form__container-date-error"
                 id="dateError"
-                name="dateError"
-              >
+                name="dateError">
                 {this.state.dateError}
               </div>
             </div>
@@ -322,8 +330,7 @@ class FormContent extends Component {
               <div
                 className="form__container-time-error"
                 id="timeError"
-                name="timeError"
-              >
+                name="timeError">
                 {this.state.timeError}
               </div>
             </div>
@@ -333,18 +340,20 @@ class FormContent extends Component {
                 className="form__container-button-submit"
                 type="submit"
                 id="submit"
-                value="submit"
-              >
+                value="submit">
                 Submit
               </button>
+
+              {this.state.submitError && (
+                <p role="alert">{this.state.submitError}</p>
+              )}
 
               <button
                 onClick={this.props.hideModalHandler}
                 className="form__container-button-cancel"
                 type="cancel"
                 id="cancel"
-                value="cancel"
-              >
+                value="cancel">
                 Cancel
               </button>
             </div>

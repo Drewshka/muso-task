@@ -6,6 +6,23 @@ exports.listGigs = async (req, res) => {
 };
 
 exports.postGig = async (req, res, next) => {
+  const { latitude, longitude } = req.body;
+  const hasCoordinates = latitude != null || longitude != null;
+
+  if (
+    hasCoordinates &&
+    (!Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180)
+  ) {
+    return res.status(400).json({
+      message: "Provide a valid latitude and longitude together.",
+    });
+  }
+
   if (
     !req.body.userID ||
     !req.body.gigName ||
@@ -17,13 +34,17 @@ exports.postGig = async (req, res, next) => {
     !req.body.time
   ) {
     const err = new Error(
-      "POST request requires userID, user name, gig name, description, category, status, venue, address, date and time attributes."
+      "POST request requires userID, user name, gig name, description, category, status, venue, address, date and time attributes.",
     );
     err.status = 400;
     next(err);
   } else {
-    let updatedGigs = await Gig.add(req.body);
-    res.json(updatedGigs);
+    try {
+      const updatedGigs = await Gig.add(req.body);
+      res.json(updatedGigs);
+    } catch (error) {
+      next(error);
+    }
   }
 };
 
@@ -74,7 +95,7 @@ exports.editGigDetails = async (req, res, next) => {
     !req.body.time
   ) {
     const err = new Error(
-      "PUT request requires userID, user name, gig name, description, category, status, venue, address, date and time attributes"
+      "PUT request requires userID, user name, gig name, description, category, status, venue, address, date and time attributes",
     );
     err.status = 400;
     next(err);

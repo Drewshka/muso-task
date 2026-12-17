@@ -1,13 +1,3 @@
-// const fs = require("fs"),
-//   path = require("path"),
-//   gigsFile = path.join(__dirname, "../data/gigs.json"),
-//   gigsTestFile = path.join(__dirname, "../data/gigs-testing.json"),
-//   { v4: uuidv4 } = require("uuid");
-
-// const database = require("../knexfile");
-// const knex = require("knex")(database);
-
-//* HEROKU CODE
 const knex =
   process.env.NODE_ENV === "production"
     ? require("knex")(require("../knexfile").production)
@@ -22,7 +12,9 @@ class SingleGig {
     venue,
     address,
     date,
-    time
+    time,
+    latitude,
+    longitude,
   ) {
     this.userID = userID;
     this.gigName = gigName;
@@ -32,6 +24,8 @@ class SingleGig {
     this.address = address;
     this.date = date;
     this.time = time;
+    this.latitude = latitude ?? null;
+    this.longitude = longitude ?? null;
   }
 }
 
@@ -62,7 +56,9 @@ const add = async (obj) => {
       obj.venue,
       obj.address,
       obj.date,
-      obj.time
+      obj.time,
+      obj.latitude,
+      obj.longitude,
     );
 
     const data = await knex("gigs").insert(gig);
