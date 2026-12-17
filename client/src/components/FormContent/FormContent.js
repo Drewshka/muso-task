@@ -23,18 +23,75 @@ const initialState = {
   latitude: null,
   longitude: null,
   submitError: "",
+  locationResults: [],
+  locationMessage: "",
 };
 
 class FormContent extends Component {
   state = initialState;
 
+  componentWillUnmount() {
+    this.cancelLocationSearch();
+  }
+
+  cancelLocationSearch = () => {
+    clearTimeout(this.locationTimer);
+    if (this.locationRequest) this.locationRequest.abort();
+  };
+
   handleChange = (event) => {
-    const isCheckbox = event.target.type === "checkbox";
-    this.setState({
-      [event.target.name]: isCheckbox
-        ? event.target.checked
-        : event.target.value,
-    });
+    const { name, type, checked, value } = event.target;
+    this.setState({ [name]: type === "checkbox" ? checked : value });
+
+    if (name === "venue" || name === "address") {
+      this.cancelLocationSearch();
+      this.setState({
+        latitude: null,
+        longitude: null,
+        locationResults: [],
+        locationMessage: "",
+      });
+
+      const query = value.trim();
+      if (query.length >= 3) {
+        this.locationTimer = setTimeout(() => this.searchLocations(query), 350);
+      }
+    }
+  };
+
+  searchLocations = async (query) => {
+    const request = new AbortController();
+    this.locationRequest = request;
+    try {
+      const { data } = await axios.get(`${apiUrl}/gigs/locations`, {
+        params: { q: query },
+        signal: request.signal,
+      });
+      if (request.signal.aborted) return;
+      this.setState({
+        locationResults: data.results,
+        locationMessage: data.externalUnavailable
+          ? "Online lookup is unavailable. You can still place a pin manually."
+          : data.results.length ? "" : "No matches. Try the street address or place a pin.",
+      });
+    } catch (error) {
+      if (!request.signal.aborted) {
+        this.setState({ locationMessage: "Location lookup failed. You can still place a pin manually." });
+      }
+    }
+  };
+
+  selectLocation = ({ venue, address, latitude, longitude }) => {
+    this.cancelLocationSearch();
+    this.setState((state) => ({
+      venue: venue || state.venue,
+      address,
+      latitude,
+      longitude,
+      locationResults: [],
+      locationMessage: "",
+      submitError: "",
+    }));
   };
 
   validate = () => {
@@ -99,7 +156,8 @@ class FormContent extends Component {
   };
 
   handlePinPick = ({ latitude, longitude }) => {
-    this.setState({ latitude, longitude });
+    this.cancelLocationSearch();
+    this.setState({ latitude, longitude, locationResults: [], locationMessage: "", submitError: "" });
   };
 
   handleSubmit = async (event) => {
@@ -256,7 +314,7 @@ class FormContent extends Component {
                 type="text"
                 id="venue"
                 name="venue"
-                placeholder="Please add a venue"
+                placeholder="Search by venue name"
                 value={this.state.venue}
                 onChange={this.handleChange}
               />
@@ -276,16 +334,35 @@ class FormContent extends Component {
                 type="text"
                 id="address"
                 name="address"
-                placeholder="Please add the address"
+                placeholder="Search by street address"
                 value={this.state.address}
                 onChange={this.handleChange}
               />
+              {this.state.locationResults.length > 0 && (
+                <ul aria-label="Location suggestions">
+                  {this.state.locationResults.map((location) => (
+                    <li key={JSON.stringify(location)}>
+                      <button type="button" onClick={() => this.selectLocation(location)}>
+                        {location.venue ? `${location.venue} — ` : ""}{location.address}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {this.state.locationResults.length > 0 && (
+                <small>Online results by <a href="https://www.geoapify.com/">Geoapify</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</small>
+              )}
+              {this.state.locationMessage && <p role="status">{this.state.locationMessage}</p>}
               <p role="status">
                 {this.state.latitude != null && this.state.longitude != null
                   ? "Pin selected. Click the map to move it."
                   : "No pin selected. Click the map below to place one."}
               </p>
-              <GigPinPicker onPick={this.handlePinPick} />
+              <GigPinPicker
+                onPick={this.handlePinPick}
+                latitude={this.state.latitude}
+                longitude={this.state.longitude}
+              />
               <div
                 className="form__container-address-error"
                 id="addressError"

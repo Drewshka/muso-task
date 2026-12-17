@@ -124,4 +124,17 @@ const update = async (id, data) => {
   }
 };
 
-module.exports = { getAll, add, getOneById, remove, update, getGigsByUser };
+const findLocations = (query) => {
+  const pattern = `%${query}%`;
+  return knex("gigs")
+    .distinct("venue", "address", "latitude", "longitude")
+    .whereNotNull("latitude")
+    .whereNotNull("longitude")
+    .andWhere(function () {
+      this.where("venue", "like", pattern).orWhere("address", "like", pattern);
+    })
+    .orderBy("venue")
+    .limit(5);
+};
+
+module.exports = { findLocations, getAll, add, getOneById, remove, update, getGigsByUser };
