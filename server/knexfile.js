@@ -6,7 +6,7 @@ module.exports = {
     client: "mysql",
     connection: {
       // filename: "./dev.sqlite3",
-      port: "3306",
+      port: "3307",
       user: "root",
       password: "rootroot",
       database: "musicians",

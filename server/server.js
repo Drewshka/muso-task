@@ -19,8 +19,6 @@ const path = require("path");
 
 require("dotenv").config();
 
-console.log(process.env);
-
 const passportConfig = {
   clientID: process.env.CLIENT_ID,
   clientSecret: process.env.CLIENT_SECRET,
@@ -54,7 +52,7 @@ app.use(
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUnitialized: true,
-  })
+  }),
 );
 
 app.use(passport.initialize());
@@ -66,11 +64,11 @@ passport.use(
     _accessToken,
     _refreshToken,
     profile,
-    cb
+    cb,
   ) {
     // *this is where you can also use a user's profile information to create a user to save into your database
     return cb(null, profile);
-  })
+  }),
 );
 // *serializeUser and deserializeUser
 passport.serializeUser((user, cb) => {
