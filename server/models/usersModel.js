@@ -1,15 +1,3 @@
-// const fs = require("fs"),
-//   path = require("path"),
-//   usersFile = path.join(__dirname, "../data/users.json"),
-//   usersTestFile = path.join(__dirname, "../data/users-testing.json"),
-//   gigsFile = path.join(__dirname, "../data/gigs.json"),
-//   gigsTestFile = path.join(__dirname, "../data/gigs-testing.json"),
-//   { v4: uuidv4 } = require("uuid");
-
-// const database = require("../knexfile");
-// const knex = require("knex")(database);
-
-//* HEROKU CODE
 const knex =
   process.env.NODE_ENV === "production"
     ? require("knex")(require("../knexfile").production)
@@ -60,8 +48,10 @@ const add = async (obj) => {
       obj.phone,
       obj.email,
       obj.instrument,
-      obj.bio
+      obj.bio,
     );
+    user.profile_photo_url = obj.profile_photo_url ?? null;
+    user.music_genres = obj.music_genres ?? null;
     const data = await knex("users").insert(user);
     console.log(data);
     return data;

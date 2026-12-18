@@ -3,6 +3,8 @@ import "./HeroGig.scss";
 import React from "react";
 import Modal from "react-modal";
 import axios from "axios";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 const apiUrl = "http://localhost:8080";
 
 const customStyles = {
@@ -15,6 +17,42 @@ const customStyles = {
     transform: "translate(-50%, -50%)",
   },
 };
+
+function GigLocationMap({ latitude, longitude, venue }) {
+  const mapElement = React.useRef(null);
+  const lat = latitude == null ? NaN : Number(latitude);
+  const lng = longitude == null ? NaN : Number(longitude);
+  const hasLocation = Number.isFinite(lat) && Number.isFinite(lng);
+
+  React.useEffect(() => {
+    if (!hasLocation) return;
+
+    const position = [lat, lng];
+    const map = L.map(mapElement.current, {
+      scrollWheelZoom: false,
+    }).setView(position, 16);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    }).addTo(map);
+
+    L.circleMarker(position, { radius: 7 }).addTo(map);
+
+    return () => map.remove();
+  }, [hasLocation, lat, lng]);
+
+  if (!hasLocation) return null;
+
+  return (
+    <div
+      ref={mapElement}
+      className="heroGig__map"
+      role="region"
+      aria-label={`Map for ${venue}`}
+    />
+  );
+}
 
 function HeroGig({ gig, history, onEdit }) {
   let subtitle;
@@ -80,37 +118,48 @@ function HeroGig({ gig, history, onEdit }) {
                   </button>
                 )}
               </div>
-              <p className="heroGig__curr-gig__card-address">
-                {" "}
-                <span id="heroGig__span">Address: </span>
-                {gigProp.address}
-              </p>
-              <p className="heroGig__curr-gig__card-date">
-                <span id="heroGig__span">Date: </span>
-                {gigProp.date}
-              </p>
-              <p className="heroGig__curr-gig__card-time">
-                <span id="heroGig__span">Time: </span>
-                {gigProp.time}
-              </p>
-              <p className="heroGig__curr-gig__card-category">
-                <span id="heroGig__span">Category: </span>
-                {gigProp.category}
-              </p>
-              <p className="heroGig__curr-gig__card-venue">
-                <span id="heroGig__span">Venue: </span>
-                {gigProp.venue}
-              </p>
-              <p className="heroGig__curr-gig__card-description">
-                <span id="heroGig__span">Description: </span>
-                {gigProp.description}
-              </p>
-              <p className="heroGig__curr-gig__card-email">
-                <span id="heroGig__span">Get in touch: </span>
-                {gigProp.email}
-              </p>
 
-              <button onClick={openModal}>Delete Gig</button>
+              <div className="heroGig__body">
+                <div className="heroGig__details">
+                  <p className="heroGig__category">{gigProp.category}</p>
+                  <p>
+                    <strong>{gigProp.venue}</strong>
+                    <br />
+                    {gigProp.address}
+                  </p>
+                  <p>
+                    {gigProp.date} · {gigProp.time}
+                  </p>
+                  <p>{gigProp.description}</p>
+
+                  <div className="heroGig__actions">
+                    {gigProp.email ? (
+                      <a
+                        className="heroGig__contact"
+                        href={`mailto:${encodeURIComponent(gigProp.email)}?subject=${encodeURIComponent(
+                          `Muso-task: ${gigProp.gigName}`,
+                        )}`}>
+                        Contact poster
+                      </a>
+                    ) : (
+                      <span>No contact email listed</span>
+                    )}
+                    <button
+                      className="heroGig__delete"
+                      type="button"
+                      onClick={openModal}>
+                      Delete Gig
+                    </button>
+                  </div>
+                </div>
+
+                <GigLocationMap
+                  latitude={gigProp.latitude}
+                  longitude={gigProp.longitude}
+                  venue={gigProp.venue}
+                />
+              </div>
+
               <Modal
                 isOpen={modalIsOpen}
                 onAfterOpen={afterOpenModal}

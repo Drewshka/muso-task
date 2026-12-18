@@ -82,22 +82,16 @@ export default class UsersPage extends Component {
 
     return (
       <section className="users">
-        <div className="users__button">
-          {/* EDIT USER */}
-          <button
-            className="users__button-edit"
-            type="button"
-            onClick={this.showEditUserModalHandler}>
-            Edit User
-          </button>
-        </div>
-
         <EditUserModal
           showEditUserModal={this.state.showEditUserModal}
           hideModalHandler={this.hideEditUserModalHandler}
           user={this.state.selectedUser}></EditUserModal>
 
-        <Hero user={this.state.selectedUser} users={this.state.users} />
+        <Hero
+          user={this.state.selectedUser}
+          users={this.state.users}
+          onEdit={this.showEditUserModalHandler}
+        />
 
         <UsersList users={filteredUsers} />
       </section>

@@ -2,8 +2,10 @@ import { withRouter } from "react-router-dom";
 import "./EditUserContent.scss";
 import { Component } from "react";
 import axios from "axios";
+import { readGenres } from "../MusicianGenres/MusicianGenres";
+import MusicianGenres from "../MusicianGenres/MusicianGenres";
+
 const apiUrl = "http://localhost:8080";
-// import validator from "validator";
 
 const initialState = {
   name: "",
@@ -22,6 +24,9 @@ const initialState = {
   emailError: "",
   instrumentError: "",
   bioError: "",
+  profilePhotoUrl: "",
+  musicGenres: [],
+  submitError: "",
 };
 class EditUserContent extends Component {
   constructor(props) {
@@ -31,6 +36,8 @@ class EditUserContent extends Component {
 
     this.state = {
       ...initialState,
+      profilePhotoUrl: user.profile_photo_url ?? "",
+      musicGenres: readGenres(user.music_genres),
       name: user.name ?? "",
       address: user.address ?? "",
       city: user.city ?? "",
@@ -127,9 +134,9 @@ class EditUserContent extends Component {
     }
 
     let currUserId = this.props.user[0].id;
+    this.setState({ submitError: "" });
 
     axios
-
       .put(`${apiUrl}/users/${currUserId}`, {
         name: event.target.name.value || this.props.user[0].name,
         address: event.target.address.value || this.props.user[0].address,
@@ -140,13 +147,19 @@ class EditUserContent extends Component {
         instrument:
           event.target.instrument.value || this.props.user[0].instrument,
         bio: event.target.bio.value || this.props.user[0].bio,
+        profile_photo_url: this.state.profilePhotoUrl.trim() || null,
+        music_genres: this.state.musicGenres,
       })
       .then((response) => {
         console.log("response: ", response.data);
         window.location.reload(false);
       })
       .catch((error) => {
-        console.log(error.message);
+        this.setState({
+          submitError:
+            error.response?.data?.message ??
+            "Could not save your changes. Please try again.",
+        });
       });
   };
 
@@ -330,6 +343,25 @@ class EditUserContent extends Component {
                 {this.state.bioError}
               </div>
             </div>
+            <label htmlFor="profile-photo-url">Profile photo URL</label>
+            <input
+              id="profile-photo-url"
+              name="profilePhotoUrl"
+              type="url"
+              placeholder="https://example.com/photo.jpg"
+              value={this.state.profilePhotoUrl}
+              onChange={this.handleChange}
+            />
+
+            <MusicianGenres
+              selected={this.state.musicGenres}
+              onChange={(musicGenres) => this.setState({ musicGenres })}
+            />
+            {this.state.submitError && (
+              <p role="alert" style={{ color: "#8b2929" }}>
+                {this.state.submitError}
+              </p>
+            )}
             {/* BUTTONS */}
             <div className="editUser__container-button">
               <button

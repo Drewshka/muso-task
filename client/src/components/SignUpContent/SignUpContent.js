@@ -2,6 +2,7 @@ import "./SignUpContent.scss";
 import { withRouter } from "react-router-dom";
 import { Component } from "react";
 import validator from "validator";
+import MusicianGenres from "../MusicianGenres/MusicianGenres";
 
 import axios from "axios";
 const apiUrl = "http://localhost:8080";
@@ -23,6 +24,9 @@ const initialState = {
   emailError: "",
   instrumentError: "",
   bioError: "",
+  profilePhotoUrl: "",
+  musicGenres: [],
+  submitError: "",
 };
 class SignUpContent extends Component {
   state = initialState;
@@ -110,11 +114,7 @@ class SignUpContent extends Component {
     let phone = event.target.phone.value;
     let email = event.target.email.value;
 
-    const isValid = this.validate();
-    if (isValid) {
-      // *clear form
-      this.setState(initialState);
-    }
+    if (!this.validate()) return;
 
     const validatePhoneNumber = (number) => {
       const isValidPhoneNumber = validator.isMobilePhone(number);
@@ -136,6 +136,7 @@ class SignUpContent extends Component {
       return false;
     }
 
+    this.setState({ submitError: "" });
     axios
 
       .post(`${apiUrl}/users`, {
@@ -147,23 +148,19 @@ class SignUpContent extends Component {
         email: event.target.email.value || null,
         instrument: event.target.instrument.value,
         bio: event.target.bio.value,
+        profile_photo_url: this.state.profilePhotoUrl.trim() || null,
+        music_genres: this.state.musicGenres,
       })
-      .then((response) => {
-        console.log("response: ", response.data);
-
-        return axios.get(`${apiUrl}/users`);
-      })
-      .then(({ data }) => {
-        console.log("Users: ", data);
-        this.setState({
-          users: data,
-        });
+      .then(() => {
+        window.location.reload();
       })
       .catch((error) => {
-        console.log(error.message);
+        this.setState({
+          submitError:
+            error.response?.data?.message ??
+            "Could not create your profile. Please try again.",
+        });
       });
-
-    window.location.reload(false);
   };
 
   render() {
@@ -341,6 +338,26 @@ class SignUpContent extends Component {
                 {this.state.bioError}
               </div>
             </div>
+            <label htmlFor="profile-photo-url">Profile photo URL</label>
+            <input
+              id="profile-photo-url"
+              name="profilePhotoUrl"
+              type="url"
+              placeholder="https://example.com/photo.jpg"
+              value={this.state.profilePhotoUrl}
+              onChange={this.handleChange}
+            />
+
+            <MusicianGenres
+              selected={this.state.musicGenres}
+              onChange={(musicGenres) => this.setState({ musicGenres })}
+            />
+
+            {this.state.submitError && (
+              <p role="alert" style={{ color: "#8b2929" }}>
+                {this.state.submitError}
+              </p>
+            )}
             {/* BUTTONS */}
             <div className="signUp__container-button">
               <button

@@ -15,13 +15,12 @@
 
   &__curr-user__card {
     @include flex(center, flex-start, column);
-    border: 1px solid black;
-    background-color: $secondary3;
-    border-radius: 4px;
-    width: 80vw;
-    padding: 1rem;
-    margin: 0 auto;
-    box-shadow: 5px 2px;
+    border: 1px solid #d6dce2;
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(15, 35, 64, 0.08);
+    text-align: left;
 
     &-name {
       @include font("Avenir Next Regular", 600, 18px, 15px, $primary);
@@ -53,5 +52,104 @@
     @include tablet {
       @include font("Avenir Next Regular", 400, 16px, 17px, $primary);
     }
+  }
+}
+
+.hero__genre-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+
+  li {
+    padding: 0.25rem 0.65rem;
+    border: 1px solid #c7d7eb;
+    border-radius: 999px;
+    background: #eef4fb;
+    color: #0f2340;
+  }
+}
+
+.hero__profile {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.hero__avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 9rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5eef9;
+  color: #0f2340;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.hero__avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__profile-heading,
+.hero__profile-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero__profile-heading {
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.hero__edit-button,
+.hero__contact-button,
+.hero__delete-button {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #17639e;
+  border-radius: 5px;
+  background: #fff;
+  color: #17639e;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hero__contact-button,
+.hero__contact-button:hover {
+  background: #0f2340;
+  border-color: #0f2340;
+  color: #fff;
+}
+
+.hero__delete-button {
+  border-color: #b45353;
+  color: #8b2929;
+}
+
+@media (max-width: 600px) {
+  .hero__profile {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__avatar {
+    width: 6rem;
   }
 }

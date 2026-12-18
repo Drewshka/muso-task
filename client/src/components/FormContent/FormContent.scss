@@ -160,10 +160,6 @@ label {
       }
     }
 
-    &-time-input {
-      padding: 0 2.75rem;
-    }
-
     &-button {
       margin-top: 1rem;
       &-submit,
@@ -180,5 +176,47 @@ label {
         margin-bottom: 1rem;
       }
     }
+  }
+}
+
+.form__schedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.form__schedule label {
+  display: block;
+  margin: 0 0 0.35rem;
+}
+
+.form {
+  input:not([type="radio"]):not([type="checkbox"]),
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background: #fff;
+    color: #0f2340;
+    font: inherit;
+
+    &:focus {
+      outline: 2px solid #17639e;
+      outline-offset: 2px;
+    }
+  }
+
+  input:not([type="radio"]):not([type="checkbox"]) {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .form__schedule {
+    grid-template-columns: 1fr;
   }
 }

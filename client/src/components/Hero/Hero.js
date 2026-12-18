@@ -3,6 +3,8 @@ import { withRouter } from "react-router-dom";
 import React from "react";
 import Modal from "react-modal";
 import axios from "axios";
+import { readGenres } from "../MusicianGenres/MusicianGenres";
+
 const apiUrl = "http://localhost:8080";
 
 const customStyles = {
@@ -16,7 +18,7 @@ const customStyles = {
   },
 };
 
-function Hero({ user, history }) {
+function Hero({ user, history, onEdit }) {
   let subtitle;
   const [modalIsOpen, setIsOpen] = React.useState(false);
 
@@ -64,42 +66,78 @@ function Hero({ user, history }) {
   return (
     <section className="hero">
       {user.map((userProp, i) => {
+        const genres = readGenres(userProp.music_genres);
+        const initials = (userProp.name ?? "")
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part.charAt(0))
+          .join("")
+          .toUpperCase();
         return (
           <article key={i} className="hero__curr-user__card">
-            <h3 className="hero__curr-user__card-name">
-              <span id="hero__span"></span>
-              {userProp.name}
-            </h3>
-            <p className="hero__curr-user__card-address">
-              <span id="hero__span">Address: </span>
-              {userProp.address}
-            </p>
-            <p className="hero__curr-user__card-city">
-              <span id="hero__span">City: </span>
-              {userProp.city}
-            </p>
-            <p className="hero__curr-user__card-country">
-              <span id="hero__span">Country: </span>
-              {userProp.country}
-            </p>
-            <p className="hero__curr-user__card-instrument">
-              <span id="hero__span">Instruments: </span>
-              {userProp.instrument}
-            </p>
-            <p className="hero__curr-user__card-email">
-              <span id="hero__span">Email: </span>
-              {userProp.email}
-            </p>
-            <p className="hero__curr-user__card-phone">
-              <span id="hero__span">Phone: </span>
-              {userProp.phone}
-            </p>
-            <p className="hero__curr-user__card-bio">
-              <span id="hero__span">About: </span>
-              {userProp.bio}
-            </p>
+            <div className="hero__profile">
+              <div className="hero__avatar" aria-hidden="true">
+                <span>{initials || "?"}</span>
+                {userProp.profile_photo_url && (
+                  <img
+                    key={`${userProp.id}:${userProp.profile_photo_url}`}
+                    src={userProp.profile_photo_url}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                    }}
+                  />
+                )}
+              </div>
 
-            <button onClick={openModal}>Delete User</button>
+              <div className="hero__profile-details">
+                <div className="hero__profile-heading">
+                  <h2>{userProp.name}</h2>
+                  {onEdit && (
+                    <button
+                      className="hero__edit-button"
+                      type="button"
+                      onClick={onEdit}>
+                      Edit User
+                    </button>
+                  )}
+                </div>
+
+                <p>
+                  {[userProp.instrument, userProp.city, userProp.country]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+
+                {genres.length > 0 && (
+                  <ul className="hero__genre-list" aria-label="Music genres">
+                    {genres.map((genre) => (
+                      <li key={genre}>{genre}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {userProp.bio && <p>{userProp.bio}</p>}
+
+                <div className="hero__profile-actions">
+                  {userProp.email && (
+                    <a
+                      className="hero__contact-button"
+                      href={`mailto:${encodeURIComponent(userProp.email)}`}>
+                      Contact musician
+                    </a>
+                  )}
+                  <button
+                    className="hero__delete-button"
+                    type="button"
+                    onClick={openModal}>
+                    Delete User
+                  </button>
+                </div>
+              </div>
+            </div>
             <Modal
               isOpen={modalIsOpen}
               onAfterOpen={afterOpenModal}

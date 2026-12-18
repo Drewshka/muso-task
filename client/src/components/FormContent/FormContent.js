@@ -318,6 +318,49 @@ class FormContent extends Component {
                 {this.state.categoryError}
               </div>
             </div>
+            <div className="form__schedule">
+              {/* DATE */}
+              <div className="form__container-date">
+                <label className="form__container-date-title" htmlFor="date">
+                  Date
+                </label>
+                <input
+                  type="date"
+                  name="date"
+                  className="form__container-date-input"
+                  id="date"
+                  value={this.state.date}
+                  onChange={this.handleChange}
+                />
+
+                <div
+                  className="form__container-date-error"
+                  id="dateError"
+                  name="dateError">
+                  {this.state.dateError}
+                </div>
+              </div>
+              {/* TIME */}
+              <div className="form__container-time">
+                <label className="form__container-time-title" htmlFor="time">
+                  Time
+                </label>
+                <input
+                  type="time"
+                  name="time"
+                  className="form__container-time-input"
+                  id="time"
+                  value={this.state.time}
+                  onChange={this.handleChange}
+                />
+                <div
+                  className="form__container-time-error"
+                  id="timeError"
+                  name="timeError">
+                  {this.state.timeError}
+                </div>
+              </div>
+            </div>
           </article>
 
           <article id="container2">
@@ -396,47 +439,7 @@ class FormContent extends Component {
                 {this.state.addressError}
               </div>
             </div>
-            {/* DATE */}
-            <div className="form__container-date">
-              <h4 className="form__container-date-title">Date</h4>
-              <label id="date"></label>
-              <input
-                type="date"
-                name="date"
-                className="form__container-date-input"
-                id="date"
-                placeholder="Please add the address"
-                value={this.state.date}
-                onChange={this.handleChange}
-              />
 
-              <div
-                className="form__container-date-error"
-                id="dateError"
-                name="dateError">
-                {this.state.dateError}
-              </div>
-            </div>
-            {/* TIME */}
-            <div className="form__container-time">
-              <h4 className="form__container-time-title">Time</h4>
-              <label id="time"></label>
-              <input
-                type="time"
-                name="time"
-                className="form__container-time-input"
-                id="time"
-                placeholder="Please add the address"
-                value={this.state.time}
-                onChange={this.handleChange}
-              />
-              <div
-                className="form__container-time-error"
-                id="timeError"
-                name="timeError">
-                {this.state.timeError}
-              </div>
-            </div>
             {/* BUTTONS */}
             <div className="form__container-button">
               <button
