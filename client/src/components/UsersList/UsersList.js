@@ -1,39 +1,36 @@
 import "./UsersList.scss";
 import { Link } from "react-router-dom";
 
-function UsersList({ users }) {
+export default function UsersList({ users }) {
   return (
-    <section className="list">
-      <h3 className="list__header">Users List</h3>
+    <section className="list" aria-labelledby="users-list-title">
+      <h2 className="list__header" id="users-list-title">
+        Users List
+      </h2>
       <div className="list__container">
-        {users.map((user) => {
-          return (
-            <Link
-              to={`/users/${user.id}`}
-              key={user.id}
-              style={{ textDecoration: "none" }}
-            >
-              <article className="list__card">
-                <h3 className="list__card-name">{user.name}</h3>
-                <p className="list__card-city">
-                  <span id="list__span">City: </span>
-                  {user.city}
-                </p>
-                <p className="list__card-country">
-                  <span id="list__span">Country: </span>
-                  {user.country}
-                </p>
-                <p className="list__card-instrument">
-                  <span id="list__span">Instrument: </span>
-                  {user.instrument}
-                </p>
-              </article>
-            </Link>
-          );
-        })}
+        <table className="list__table" aria-labelledby="users-list-title">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">City</th>
+              <th scope="col">Country</th>
+              <th scope="col">Instrument</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((user) => (
+              <tr key={user.id}>
+                <th scope="row">
+                  <Link to={`/users/${user.id}`}>{user.name}</Link>
+                </th>
+                <td>{user.city}</td>
+                <td>{user.country}</td>
+                <td>{user.instrument}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );
 }
-
-export default UsersList;

@@ -63,7 +63,6 @@ function Hero({ user, history }) {
 
   return (
     <section className="hero">
-      <h3 className="hero__curr-user">Current User</h3>
       {user.map((userProp, i) => {
         return (
           <article key={i} className="hero__curr-user__card">
@@ -106,8 +105,7 @@ function Hero({ user, history }) {
               onAfterOpen={afterOpenModal}
               onRequestClose={closeModal}
               style={customStyles}
-              contentLabel="Example Modal"
-            >
+              contentLabel="Example Modal">
               <h2 ref={(_subtitle) => (subtitle = _subtitle)}>Delete User</h2>
               <button onClick={closeModal}>close</button>
               <div>

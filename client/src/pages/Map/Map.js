@@ -52,8 +52,7 @@ export default function EventsMap() {
   }, []);
 
   return (
-    <section>
-      <h1>Events Map</h1>
+    <section aria-label="Events Map">
       {error && <p role="alert">{error}</p>}
       <div ref={mapElement} style={{ height: "70vh", width: "100%" }} />
     </section>

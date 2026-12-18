@@ -2,7 +2,8 @@
 @use "../../styles/partials/variables" as *;
 
 .gigs {
-  &__header {
+  &__list-title {
+    text-align: left;
     @include font("Avenir Next Regular", 600, 22px, 15px, $primary);
     margin: 1rem 0;
     @include tablet {

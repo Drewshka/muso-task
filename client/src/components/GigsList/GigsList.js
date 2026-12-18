@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 
 function GigsList({ gigs }) {
   return (
-    <section className="gigs">
-      <h3 className="gigs__header">Gigs List</h3>
+    <section className="gigs-list">
+      <h3 className="gigs__list-title">Gigs List</h3>
       <table className="gigs__table">
         <thead>
           <tr className="gigs__table--headers">
