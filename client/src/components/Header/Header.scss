@@ -58,8 +58,38 @@
     }
   }
 
-  &__signup {
+  &__account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem 0.75rem;
+    min-width: 0;
     margin-left: auto;
+  }
+
+  &__profile {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    background: #213b5d;
+    color: #f4f8ff;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-size: 0.9rem;
+    }
+  }
+
+  &__profile-mismatch {
+    color: #ffe1a3;
+  }
+
+  &__signup {
     padding: 0.45rem 0.9rem;
     border: 1px solid #8dc5ff;
     border-radius: 6px;

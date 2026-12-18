@@ -1,4 +1,20 @@
 const Gig = require("../models/gigsModel");
+const User = require("../models/usersModel");
+
+exports.getGigProfile = async (req, res, next) => {
+  try {
+    const users = await User.getOneById(req.musicianId);
+    if (!Array.isArray(users)) return next(users);
+    if (!users.length) {
+      return res.status(404).json({ message: "Local profile not found." });
+    }
+    const [{ id, name }] = users;
+    res.set("Cache-Control", "no-store");
+    return res.json({ id, name });
+  } catch (error) {
+    return next(error);
+  }
+};
 
 exports.listGigs = async (req, res) => {
   const result = await Gig.getAll();
@@ -98,68 +114,54 @@ exports.getGigsByUser = async (req, res, next) => {
 };
 
 exports.deleteGig = async (req, res, next) => {
-  const updatedArray = await Gig.remove(req.params.id);
-  if (!updatedArray) {
-    const err = new Error("Please provide a valid ID.");
-    err.status = 400;
-    next(err);
-  } else {
-    res.json(updatedArray);
+  try {
+    const removed = await Gig.remove(req.params.id, req.musicianId);
+    if (!removed) {
+      return res.status(404).json({ message: "No gig owned by your profile was found." });
+    }
+    return res.json(removed);
+  } catch (error) {
+    return next(error);
   }
 };
 
+const editableGigFields = [
+  "gigName", "description", "category", "venue", "address", "date", "time",
+  "latitude", "longitude",
+];
+
 exports.editGigDetails = async (req, res, next) => {
-  console.log("req.body", req.body);
   if (Object.prototype.hasOwnProperty.call(req.body, "availability_status")) {
     return res.status(400).json({ message: "Use the gig status action." });
   }
-  if (
-    !req.body.gigName &&
-    !req.body.description &&
-    !req.body.category &&
-    !req.body.status &&
-    !req.body.venue &&
-    !req.body.address &&
-    !req.body.date &&
-    !req.body.time
-  ) {
-    const err = new Error(
-      "PUT request requires userID, user name, gig name, description, category, status, venue, address, date and time attributes",
-    );
-    err.status = 400;
-    next(err);
-  } else {
-    const updatedArray = await Gig.update(req.params.id, req.body);
-    if (!updatedArray) {
-      const err = new Error("Please provide a valid id.");
-      err.status = 400;
-      next(err);
-    } else {
-      res.json(Gig.update(req.params.id, req.body));
+  const changes = Object.fromEntries(
+    editableGigFields
+      .filter((field) => Object.prototype.hasOwnProperty.call(req.body, field))
+      .map((field) => [field, req.body[field]])
+  );
+  if (!Object.keys(changes).length) {
+    return res.status(400).json({ message: "Provide at least one editable gig field." });
+  }
+
+  try {
+    const updated = await Gig.update(req.params.id, req.musicianId, changes);
+    if (!updated) {
+      return res.status(404).json({ message: "No gig owned by your profile was found." });
     }
+    return res.json(updated);
+  } catch (error) {
+    return next(error);
   }
 };
 
 exports.setGigAvailability = async (req, res, next) => {
-  const ownerId = Number(process.env.DEV_GIG_OWNER_ID);
-  const localAddresses = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
-
-  if (
-    process.env.NODE_ENV === "production" ||
-    !localAddresses.includes(req.socket.remoteAddress) ||
-    !Number.isInteger(ownerId) ||
-    ownerId < 1
-  ) {
-    return res.sendStatus(403);
-  }
-
   const { status } = req.body;
   if (!["open", "filled"].includes(status)) {
     return res.status(400).json({ message: "Choose open or filled." });
   }
 
   try {
-    const updated = await Gig.setAvailability(req.params.id, ownerId, status);
+    const updated = await Gig.setAvailability(req.params.id, req.musicianId, status);
 
     if (!updated) {
       return res.status(404).json({

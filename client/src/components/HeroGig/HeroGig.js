@@ -1,3 +1,4 @@
+import GigResponses from "./GigResponses";
 import { withRouter } from "react-router-dom";
 import "./HeroGig.scss";
 import React from "react";
@@ -56,6 +57,8 @@ function GigLocationMap({ latitude, longitude, venue }) {
 
 function HeroGig({ gig, history, onEdit, localOwnerId }) {
   let subtitle;
+  const [deleteError, setDeleteError] = React.useState("");
+  const [deleting, setDeleting] = React.useState(false);
   const [modalIsOpen, setIsOpen] = React.useState(false);
   const [statusError, setStatusError] = React.useState("");
   const [savingStatus, setSavingStatus] = React.useState(false);
@@ -76,6 +79,7 @@ function HeroGig({ gig, history, onEdit, localOwnerId }) {
   }
 
   function openModal() {
+    setDeleteError("");
     setIsOpen(true);
   }
 
@@ -90,45 +94,33 @@ function HeroGig({ gig, history, onEdit, localOwnerId }) {
     setIsOpen(false);
   }
 
-  // *DELETE GIG
-  const handleClick = (event) => {
+  async function handleDelete(event) {
     event.preventDefault();
-
-    let currGigId = gig[0].id;
-
-    axios
-      .delete(`${apiUrl}/gigs/${currGigId}`)
-      .then((response) => {
-        console.log(response.data);
-
-        return axios.get(`${apiUrl}/gigs`);
-      })
-      .then(({ data }) => {
-        console.log("Single Gig: ", data);
-
-        history.push("/gigs");
-      })
-      .catch((error) => {
-        console.error("There was an error!", error);
-      });
-
-    alert("Deleted successfully");
-    window.location.reload(false);
-  };
+    setDeleteError("");
+    setDeleting(true);
+    try {
+      await axios.delete(`${apiUrl}/gigs/${gig[0].id}`);
+      history.replace("/gigs");
+      window.location.reload();
+    } catch (error) {
+      setDeleteError(error.response?.data?.message || "Could not delete the gig.");
+      setDeleting(false);
+    }
+  }
 
   return (
     <div className="heroGig">
       <section className="heroGig__curr-gig">
         {gig.map((gigProp, i) => {
           const filled = gigProp.availability_status === "filled";
-          const canChangeStatus = localOwnerId === Number(gigProp.userID);
+          const ownsGig = localOwnerId === Number(gigProp.userID);
           return (
             <article key={i} className="heroGig__curr-gig__card">
               <div className="heroGig__card-header">
                 <h2 className="heroGig__curr-gig__card-name">
                   {gigProp.gigName}
                 </h2>
-                {onEdit && (
+                {onEdit && ownsGig && (
                   <button
                     className="heroGig__edit-button"
                     type="button"
@@ -164,6 +156,13 @@ function HeroGig({ gig, history, onEdit, localOwnerId }) {
                   <p>{gigProp.description}</p>
 
                   <div className="heroGig__actions">
+                    {localOwnerId != null && (ownsGig || !filled) && (
+                      <GigResponses
+                        key={gigProp.id}
+                        gigId={gigProp.id}
+                        isOwner={ownsGig}
+                      />
+                    )}
                     {gigProp.email ? (
                       <a
                         className="heroGig__contact"
@@ -175,18 +174,17 @@ function HeroGig({ gig, history, onEdit, localOwnerId }) {
                     ) : (
                       <span>No contact email listed</span>
                     )}
-                    <button
-                      className="heroGig__delete"
-                      type="button"
-                      onClick={openModal}>
-                      Delete Gig
-                    </button>
+                    {ownsGig && (
+                      <button className="heroGig__delete" type="button" onClick={openModal}>
+                        Delete Gig
+                      </button>
+                    )}
                     {/* Below the category */}
                     <p>
                       <strong>{filled ? "Filled" : "Open"}</strong>
                     </p>
                     {/* Inside the actions row */}
-                    {canChangeStatus && (
+                    {ownsGig && (
                       <button
                         className="heroGig__edit-button"
                         type="button"
@@ -217,8 +215,9 @@ function HeroGig({ gig, history, onEdit, localOwnerId }) {
                 <h2 ref={(_subtitle) => (subtitle = _subtitle)}>Delete Gig</h2>
                 <button onClick={closeModal}>close</button>
                 <div>Are you sure you'd like to delete this gig?</div>
-                <form>
-                  <button onClick={handleClick}>Delete Gig</button>
+                <form onSubmit={handleDelete}>
+                  {deleteError && <p role="alert">{deleteError}</p>}
+                  <button type="submit" disabled={deleting}>Delete Gig</button>
                 </form>
               </Modal>
             </article>
