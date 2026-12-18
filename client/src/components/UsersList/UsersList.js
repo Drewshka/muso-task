@@ -5,7 +5,7 @@ export default function UsersList({ users }) {
   return (
     <section className="list" aria-labelledby="users-list-title">
       <h2 className="list__header" id="users-list-title">
-        Users List
+        Users
       </h2>
       <div className="list__container">
         <table className="list__table" aria-labelledby="users-list-title">

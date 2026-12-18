@@ -13,6 +13,7 @@
   }
 
   &__button {
+    padding-top: 1rem;
     @include flex(space-evenly, center, row);
     @include tablet {
       @include flex(space-evenly, center, row);

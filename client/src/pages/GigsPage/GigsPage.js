@@ -87,17 +87,16 @@ export default class GigsPage extends Component {
 
     return (
       <section className="gigs">
-        <div className="gigs__header">
-          <h1 className="gigs__title">Gigs</h1>
-          {canPostLocally && (
+        {canPostLocally && (
+          <div className="gigs__header">
             <button
               className="gigs__button"
               type="button"
               onClick={() => this.setState({ showPostModal: true })}>
               Post a Gig
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         <FormModal
           showModal={this.state.showPostModal}

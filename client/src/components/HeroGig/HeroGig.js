@@ -64,7 +64,6 @@ function HeroGig({ gig, history, onEdit }) {
   return (
     <div className="heroGig">
       <section className="heroGig__curr-gig">
-        <h3 className="heroGig__curr-gig-title">Current Gig</h3>
         {gig.map((gigProp, i) => {
           return (
             <article key={i} className="heroGig__curr-gig__card">

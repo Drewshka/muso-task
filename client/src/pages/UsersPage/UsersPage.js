@@ -82,7 +82,6 @@ export default class UsersPage extends Component {
 
     return (
       <section className="users">
-        <h2 className="users__title">Musicians</h2>
         <div className="users__button">
           {/* EDIT USER */}
           <button
