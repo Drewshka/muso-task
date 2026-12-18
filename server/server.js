@@ -11,7 +11,6 @@ const helmet = require("helmet");
 const logger = require("morgan");
 const passport = require("passport");
 const GitHubStrategy = require("passport-github2");
-// const PORT = 8080;
 
 const cors = require("cors");
 const morgan = require("morgan");
@@ -29,31 +28,29 @@ process.on("uncaughtException", function (err) {
   console.error(err);
 });
 
-// app.use(express.static(path.join(__dirname, "public")));
-
-// app.use(express.static(path.join(__dirname, "../client/public")));
 //* HEROKU
 app.use(express.static(__dirname + "../client/build"));
 
-// app.get("*", function (request, response) {
-//   response.sendFile(path.resolve(__dirname, "../client/build", "index.html"));
-// });
-
 // Middleware
-app.use(express.json());
-// app.use(cors());
-app.use(morgan("dev"));
 app.use(helmet());
-app.use(logger("dev"));
+app.use(morgan("dev"));
 app.use(cors({ origin: true, credentials: true }));
-
+app.use(express.json());
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUnitialized: true,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    },
   }),
 );
+
+app.use("/email-auth", require("./routes/emailAuthRoutes"));
 
 app.use(passport.initialize());
 app.use(passport.session());
@@ -85,11 +82,6 @@ require("dotenv").config();
 app.use("/users", usersRoutes);
 app.use("/gigs", gigsRoutes);
 app.use("/", authRoutes);
-
-// app.get("*", function (request, response) {
-//   console.log("hello");
-//   response.sendFile(path.resolve(__dirname, "../client/build", "index.html"));
-// });
 
 app.listen(PORT, () => {
   console.log(`Express server is up and running on Port ${PORT}!`);

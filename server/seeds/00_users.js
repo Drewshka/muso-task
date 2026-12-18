@@ -8,7 +8,7 @@ exports.seed = function (knex) {
       city: "Toronto",
       country: "Canada",
       phone: "+1 (647) 123-1234",
-      email: "andrew@test.com",
+      email: "andrew.jos.stevenson@gmail.com",
       instrument: "Guitar",
       bio: "I'm a guitarist and also play piano.",
     },
