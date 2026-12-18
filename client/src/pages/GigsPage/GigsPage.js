@@ -3,15 +3,25 @@ import React, { Component } from "react";
 import GigsList from "../../components/GigsList/GigsList";
 import HeroGig from "../../components/HeroGig/HeroGig";
 import EditModal from "../../components/EditModal/EditModal";
+import FormModal from "../../components/FormModal/FormModal";
 import axios from "axios";
+
 const apiURL = "http://localhost:8080";
 const gigsURL = `${apiURL}/gigs`;
+
+const devPosterId =
+  process.env.NODE_ENV === "development"
+    ? Number(process.env.REACT_APP_DEV_POSTER_ID)
+    : 0;
+
+const canPostLocally = Number.isInteger(devPosterId) && devPosterId > 0;
 
 export default class GigsPage extends Component {
   state = {
     gigs: [],
     selectedGig: null,
     showModal: false,
+    showPostModal: false,
   };
 
   showEditModalHandler = (event) => {
@@ -44,21 +54,19 @@ export default class GigsPage extends Component {
       });
   };
 
-  componentDidMount() {
+  fetchGigs = () => {
     axios
       .get(gigsURL)
       .then(({ data }) => {
-        console.log("Gigs: ", data);
-        this.setState(
-          {
-            gigs: data,
-          },
-          this.fetchGigDetails
-        );
+        this.setState({ gigs: data }, this.fetchGigDetails);
       })
-      .catch((err) => {
-        console.log(err);
+      .catch((error) => {
+        console.error("Could not load gigs:", error);
       });
+  };
+
+  componentDidMount() {
+    this.fetchGigs();
   }
 
   componentDidUpdate(prevProps, prevState) {
@@ -79,23 +87,37 @@ export default class GigsPage extends Component {
 
     return (
       <section className="gigs">
-        <h1 className="gigs__title">Gigs Page</h1>
+        <div className="gigs__header">
+          <h1 className="gigs__title">Gigs</h1>
+          {canPostLocally && (
+            <button
+              className="gigs__button"
+              type="button"
+              onClick={() => this.setState({ showPostModal: true })}>
+              Post a Gig
+            </button>
+          )}
+        </div>
 
-        <button
-          className="gigs__button"
-          type="button"
-          onClick={this.showEditModalHandler}
-        >
-          Edit Gig
-        </button>
+        <FormModal
+          showModal={this.state.showPostModal}
+          user={[{ id: devPosterId }]}
+          hideModalHandler={() => this.setState({ showPostModal: false })}
+          onPosted={() => {
+            this.setState({ showPostModal: false });
+            this.fetchGigs();
+          }}
+        />
 
         <EditModal
           showModal={this.state.showModal}
           hideEditModalHandler={this.hideEditModalHandler}
-          gig={this.state.selectedGig}
-        ></EditModal>
+          gig={this.state.selectedGig}></EditModal>
 
-        <HeroGig gig={this.state.selectedGig} />
+        <HeroGig
+          gig={this.state.selectedGig}
+          onEdit={this.showEditModalHandler}
+        />
         <GigsList gigs={filteredGigs} />
       </section>
     );

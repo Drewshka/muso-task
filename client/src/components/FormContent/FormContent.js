@@ -72,11 +72,16 @@ class FormContent extends Component {
         locationResults: data.results,
         locationMessage: data.externalUnavailable
           ? "Online lookup is unavailable. You can still place a pin manually."
-          : data.results.length ? "" : "No matches. Try the street address or place a pin.",
+          : data.results.length
+            ? ""
+            : "No matches. Try the street address or place a pin.",
       });
     } catch (error) {
       if (!request.signal.aborted) {
-        this.setState({ locationMessage: "Location lookup failed. You can still place a pin manually." });
+        this.setState({
+          locationMessage:
+            "Location lookup failed. You can still place a pin manually.",
+        });
       }
     }
   };
@@ -157,7 +162,13 @@ class FormContent extends Component {
 
   handlePinPick = ({ latitude, longitude }) => {
     this.cancelLocationSearch();
-    this.setState({ latitude, longitude, locationResults: [], locationMessage: "", submitError: "" });
+    this.setState({
+      latitude,
+      longitude,
+      locationResults: [],
+      locationMessage: "",
+      submitError: "",
+    });
   };
 
   handleSubmit = async (event) => {
@@ -195,7 +206,11 @@ class FormContent extends Component {
         latitude,
         longitude,
       });
-      this.props.history.push("/gigs");
+      if (this.props.onPosted) {
+        this.props.onPosted();
+      } else {
+        this.props.history.push("/gigs");
+      }
     } catch (error) {
       this.setState({
         submitError: "Could not save the gig. Please try again.",
@@ -342,17 +357,29 @@ class FormContent extends Component {
                 <ul aria-label="Location suggestions">
                   {this.state.locationResults.map((location) => (
                     <li key={JSON.stringify(location)}>
-                      <button type="button" onClick={() => this.selectLocation(location)}>
-                        {location.venue ? `${location.venue} — ` : ""}{location.address}
+                      <button
+                        type="button"
+                        onClick={() => this.selectLocation(location)}>
+                        {location.venue ? `${location.venue} — ` : ""}
+                        {location.address}
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
               {this.state.locationResults.length > 0 && (
-                <small>Online results by <a href="https://www.geoapify.com/">Geoapify</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</small>
+                <small>
+                  Online results by{" "}
+                  <a href="https://www.geoapify.com/">Geoapify</a> and{" "}
+                  <a href="https://www.openstreetmap.org/copyright">
+                    OpenStreetMap
+                  </a>
+                  .
+                </small>
               )}
-              {this.state.locationMessage && <p role="status">{this.state.locationMessage}</p>}
+              {this.state.locationMessage && (
+                <p role="status">{this.state.locationMessage}</p>
+              )}
               <p role="status">
                 {this.state.latitude != null && this.state.longitude != null
                   ? "Pin selected. Click the map to move it."

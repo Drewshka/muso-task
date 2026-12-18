@@ -1,7 +1,7 @@
-import Autocomplete from "react-google-autocomplete";
 import "./EditContent.scss";
 import { withRouter } from "react-router-dom";
 import { Component } from "react";
+import GigPinPicker from "../GigPinPicker/GigPinPicker";
 import axios from "axios";
 const apiUrl = "http://localhost:8080";
 
@@ -20,17 +20,96 @@ const initialState = {
   addressError: "",
   dateError: "",
   timeError: "",
+  locationResults: [],
+  locationMessage: "",
 };
 class EditContent extends Component {
-  state = initialState;
+  constructor(props) {
+    super(props);
+
+    const gig = props.gig[0];
+
+    this.state = {
+      ...initialState,
+      name: gig.gigName ?? "",
+      description: gig.description ?? "",
+      category: gig.category ?? "",
+      venue: gig.venue ?? "",
+      address: gig.address ?? "",
+      date: (gig.date ?? "").slice(0, 10),
+      time: (gig.time ?? "").slice(0, 5),
+      latitude: gig.latitude == null ? null : Number(gig.latitude),
+      longitude: gig.longitude == null ? null : Number(gig.longitude),
+    };
+  }
+
+  componentWillUnmount() {
+    this.cancelLocationSearch();
+  }
+
+  cancelLocationSearch = () => {
+    clearTimeout(this.locationTimer);
+    if (this.locationRequest) this.locationRequest.abort();
+  };
 
   handleChange = (event) => {
-    const isCheckbox = event.target.type === "checkbox";
-    this.setState({
-      [event.target.name]: isCheckbox
-        ? event.target.checked
-        : event.target.value,
-    });
+    const { name, type, checked, value } = event.target;
+    this.setState({ [name]: type === "checkbox" ? checked : value });
+
+    if (name === "venue" || name === "address") {
+      this.cancelLocationSearch();
+      this.setState({
+        latitude: null,
+        longitude: null,
+        locationResults: [],
+        locationMessage: "",
+      });
+
+      const query = value.trim();
+      if (query.length >= 3) {
+        this.locationTimer = setTimeout(() => this.searchLocations(query), 350);
+      }
+    }
+  };
+
+  searchLocations = async (query) => {
+    const request = new AbortController();
+    this.locationRequest = request;
+    try {
+      const { data } = await axios.get(`${apiUrl}/gigs/locations`, {
+        params: { q: query },
+        signal: request.signal,
+      });
+      if (request.signal.aborted) return;
+      this.setState({
+        locationResults: data.results,
+        locationMessage: data.externalUnavailable
+          ? "Online lookup is unavailable. You can still place a pin manually."
+          : data.results.length
+            ? ""
+            : "No matches. Try the street address or place a pin.",
+      });
+    } catch (error) {
+      if (!request.signal.aborted) {
+        this.setState({
+          locationMessage:
+            "Location lookup failed. You can still place a pin manually.",
+        });
+      }
+    }
+  };
+
+  selectLocation = ({ venue, address, latitude, longitude }) => {
+    this.cancelLocationSearch();
+    this.setState((state) => ({
+      venue: venue || state.venue,
+      address,
+      latitude,
+      longitude,
+      locationResults: [],
+      locationMessage: "",
+      submitError: "",
+    }));
   };
 
   validate = () => {
@@ -94,15 +173,24 @@ class EditContent extends Component {
     return true;
   };
 
+  handlePinPick = ({ latitude, longitude }) => {
+    this.cancelLocationSearch();
+    this.setState({
+      latitude,
+      longitude,
+      locationResults: [],
+      locationMessage: "",
+    });
+  };
+
   handleSubmit = (event) => {
     event.preventDefault();
 
     const isValid = this.validate();
-    if (isValid) {
-      // console.log(this.state);
-      // *clear form
-      this.setState(initialState);
-    }
+    // if (isValid) {
+    //   // *clear form
+    //   this.setState(initialState);
+    // }
 
     let currGigId = this.props.gig[0].id;
 
@@ -119,15 +207,16 @@ class EditContent extends Component {
         address: event.target.address.value || this.props.gig[0].address,
         date: event.target.date.value || this.props.gig[0].date,
         time: event.target.time.value || this.props.gig[0].time,
+        latitude: this.state.latitude,
+        longitude: this.state.longitude,
       })
       .then((response) => {
         console.log("response: ", response.data);
+        window.location.reload(false);
       })
       .catch((error) => {
         console.log(error.message);
       });
-
-    window.location.reload(false);
   };
 
   render() {
@@ -139,8 +228,7 @@ class EditContent extends Component {
           id="edit__container"
           name="myForm"
           action="POST"
-          onSubmit={this.handleSubmit}
-        >
+          onSubmit={this.handleSubmit}>
           {/* NAME INPUT */}
           <article id="editContainer1">
             <div className="edit__container-name">
@@ -157,8 +245,7 @@ class EditContent extends Component {
               <div
                 className="edit__container-name-error"
                 id="nameError"
-                name="nameError"
-              >
+                name="nameError">
                 {this.state.nameError}
               </div>
             </div>
@@ -179,8 +266,7 @@ class EditContent extends Component {
               <div
                 className="edit__container-description-error"
                 id="descriptionError"
-                name="descriptionError"
-              >
+                name="descriptionError">
                 {this.state.descriptionError}
               </div>
             </div>
@@ -194,6 +280,7 @@ class EditContent extends Component {
                     id="Performance"
                     name="category"
                     value="Performance"
+                    checked={this.state.category === "Performance"}
                     onChange={this.handleChange}
                   />
                   <label htmlFor="Performance" id="Performance">
@@ -206,6 +293,7 @@ class EditContent extends Component {
                     id="Recording"
                     name="category"
                     value="Recording"
+                    checked={this.state.category === "Recording"}
                     onChange={this.handleChange}
                   />
                   <label htmlFor="Recording" id="Recording">
@@ -218,6 +306,7 @@ class EditContent extends Component {
                     id="Education"
                     name="category"
                     value="Education"
+                    checked={this.state.category === "Education"}
                     onChange={this.handleChange}
                   />
                   <label htmlFor="Education" id="Education">
@@ -227,8 +316,7 @@ class EditContent extends Component {
                 <div
                   className="edit__container-category-error"
                   id="categoryError"
-                  name="categoryError"
-                >
+                  name="categoryError">
                   {this.state.categoryError}
                 </div>
               </div>
@@ -252,39 +340,58 @@ class EditContent extends Component {
               <div
                 className="edit__container-venue-error"
                 id="venueError"
-                name="venueError"
-              >
+                name="venueError">
                 {this.state.venueError}
               </div>
             </div>
             {/* ADDRESS INPUT */}
             <div className="edit__container-address">
               <h4 className="edit__container-address-title">Address</h4>
-              <Autocomplete
-                apiKey={process.env.REACT_APP_GOOGLE_MAPS_API_KEY}
-                // style={{ width: "90%" }}
-                onPlaceSelected={(place) => {
-                  console.log(place);
-                }}
-                options={{
-                  componentRestrictions: { country: "can" },
-                  fields: ["address_components", "geometry"],
-                  types: ["address"],
-                }}
-                // defaultValue="Toronto"
+              <input
                 className="edit__container-address-input"
                 type="text"
                 id="address"
                 name="address"
-                placeholder="Please add the address"
                 value={this.state.address}
                 onChange={this.handleChange}
+              />
+              {this.state.locationResults.length > 0 && (
+                <ul aria-label="Location suggestions">
+                  {this.state.locationResults.map((location) => (
+                    <li key={JSON.stringify(location)}>
+                      <button
+                        type="button"
+                        onClick={() => this.selectLocation(location)}>
+                        {location.venue ? `${location.venue} — ` : ""}
+                        {location.address}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {this.state.locationResults.length > 0 && (
+                <small>
+                  Online results by{" "}
+                  <a href="https://www.geoapify.com/">Geoapify</a> and{" "}
+                  <a href="https://www.openstreetmap.org/copyright">
+                    OpenStreetMap
+                  </a>
+                  .
+                </small>
+              )}
+              {this.state.locationMessage && (
+                <p role="status">{this.state.locationMessage}</p>
+              )}
+              <p>Click the map to place a new pin if you change the address.</p>
+              <GigPinPicker
+                latitude={this.state.latitude}
+                longitude={this.state.longitude}
+                onPick={this.handlePinPick}
               />
               <div
                 className="edit__container-address-error"
                 id="addressError"
-                name="addressError"
-              >
+                name="addressError">
                 {this.state.addressError}
               </div>
             </div>
@@ -304,8 +411,7 @@ class EditContent extends Component {
               <div
                 className="edit__container-date-error"
                 id="dateError"
-                name="dateError"
-              >
+                name="dateError">
                 {this.state.dateError}
               </div>
             </div>
@@ -325,8 +431,7 @@ class EditContent extends Component {
               <div
                 className="edit__container-time-error"
                 id="timeError"
-                name="timeError"
-              >
+                name="timeError">
                 {this.state.timeError}
               </div>
             </div>
@@ -336,18 +441,16 @@ class EditContent extends Component {
                 className="edit__container-button-submit"
                 type="submit"
                 id="submit"
-                value="submit"
-              >
+                value="submit">
                 Submit
               </button>
 
               <button
                 onClick={this.props.hideEditModalHandler}
                 className="edit__container-button-cancel"
-                type="cancel"
+                type="button"
                 id="cancel"
-                value="cancel"
-              >
+                value="cancel">
                 Cancel
               </button>
             </div>

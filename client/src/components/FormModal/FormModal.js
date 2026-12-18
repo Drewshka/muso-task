@@ -9,7 +9,7 @@ export default class FormModal extends Component {
         user={this.props.user}
         hideModalHandler={this.props.hideModalHandler}
         state={this.state}
-      ></FormContent>
+        onPosted={this.props.onPosted}></FormContent>
     );
     const modal = this.props.showModal ? <div>{formContent}</div> : null;
     return <div>{modal}</div>;

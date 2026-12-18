@@ -2,7 +2,6 @@ import "./UsersPage.scss";
 import React, { Component } from "react";
 import Hero from "../../components/Hero/Hero";
 import UsersList from "../../components/UsersList/UsersList";
-import FormModal from "../../components/FormModal/FormModal";
 import SignUpModal from "../../components/SignUpModal/SignUpModal";
 import EditUserModal from "../../components/EditUserModal/EditUserModal";
 import axios from "axios";
@@ -13,18 +12,8 @@ export default class UsersPage extends Component {
   state = {
     users: [],
     selectedUser: null,
-    showModal: false,
     showSignUpModal: false,
     showEditUserModal: false,
-  };
-
-  //*POST GIG MODAL HANDLERS
-  showModalHandler = (event) => {
-    this.setState({ showModal: true });
-  };
-
-  hideModalHandler = (event) => {
-    this.setState({ showModal: false });
   };
 
   //*USER SIGN-UP MODAL HANDLERS
@@ -78,7 +67,7 @@ export default class UsersPage extends Component {
           {
             users: data,
           },
-          this.fetchUserDetails
+          this.fetchUserDetails,
         );
       })
       .catch((err) => {
@@ -96,7 +85,7 @@ export default class UsersPage extends Component {
     // *filter variable -> filters out user from users list which is being displayed in hero
     const filteredUsers = this.state.selectedUser
       ? this.state.users.filter(
-          (user) => user.id !== this.state.selectedUser.id
+          (user) => user.id !== this.state.selectedUser.id,
         )
       : this.state.users;
 
@@ -108,49 +97,31 @@ export default class UsersPage extends Component {
       <section className="users">
         <h2 className="users__title">Musicians</h2>
         <div className="users__button">
-          {/* POST A GIG */}
-          <button
-            className="users__button-post"
-            type="button"
-            onClick={this.showModalHandler}
-          >
-            Post a Gig
-          </button>
           {/* SIGN-UP */}
           <button
             className="users__button-signUp"
             type="button"
-            onClick={this.showSignUpModalHandler}
-          >
+            onClick={this.showSignUpModalHandler}>
             Sign-up
           </button>
           {/* EDIT USER */}
           <button
             className="users__button-edit"
             type="button"
-            onClick={this.showEditUserModalHandler}
-          >
+            onClick={this.showEditUserModalHandler}>
             Edit User
           </button>
         </div>
-        <FormModal
-          showModal={this.state.showModal}
-          hideModalHandler={this.hideModalHandler}
-          user={this.state.selectedUser}
-          // state={this.state}
-        ></FormModal>
 
         <SignUpModal
           showSignUpModal={this.state.showSignUpModal}
           hideModalHandler={this.hideSignUpModalHandler}
-          state={this.state}
-        ></SignUpModal>
+          state={this.state}></SignUpModal>
 
         <EditUserModal
           showEditUserModal={this.state.showEditUserModal}
           hideModalHandler={this.hideEditUserModalHandler}
-          user={this.state.selectedUser}
-        ></EditUserModal>
+          user={this.state.selectedUser}></EditUserModal>
 
         <Hero user={this.state.selectedUser} users={this.state.users} />
 

@@ -16,7 +16,7 @@ const customStyles = {
   },
 };
 
-function HeroGig({ gig, history }) {
+function HeroGig({ gig, history, onEdit }) {
   let subtitle;
   const [modalIsOpen, setIsOpen] = React.useState(false);
 
@@ -68,9 +68,19 @@ function HeroGig({ gig, history }) {
         {gig.map((gigProp, i) => {
           return (
             <article key={i} className="heroGig__curr-gig__card">
-              <h2 className="heroGig__curr-gig__card-name">
-                {gigProp.gigName}
-              </h2>
+              <div className="heroGig__card-header">
+                <h2 className="heroGig__curr-gig__card-name">
+                  {gigProp.gigName}
+                </h2>
+                {onEdit && (
+                  <button
+                    className="heroGig__edit-button"
+                    type="button"
+                    onClick={onEdit}>
+                    Edit Gig
+                  </button>
+                )}
+              </div>
               <p className="heroGig__curr-gig__card-address">
                 {" "}
                 <span id="heroGig__span">Address: </span>
@@ -107,8 +117,7 @@ function HeroGig({ gig, history }) {
                 onAfterOpen={afterOpenModal}
                 onRequestClose={closeModal}
                 style={customStyles}
-                contentLabel="Example Modal"
-              >
+                contentLabel="Example Modal">
                 <h2 ref={(_subtitle) => (subtitle = _subtitle)}>Delete Gig</h2>
                 <button onClick={closeModal}>close</button>
                 <div>Are you sure you'd like to delete this gig?</div>
