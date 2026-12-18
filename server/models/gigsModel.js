@@ -60,6 +60,9 @@ const add = async (obj) => {
       obj.latitude,
       obj.longitude,
     );
+    gig.posting_type = obj.posting_type ?? "general";
+    gig.instrument_needed = obj.instrument_needed ?? null;
+    gig.pay_cad = obj.pay_cad ?? null;
 
     const data = await knex("gigs").insert(gig);
     console.log(data);
@@ -67,7 +70,7 @@ const add = async (obj) => {
     return data;
   } catch (error) {
     console.log(error);
-    return error;
+    throw error;
   }
 };
 
@@ -137,4 +140,12 @@ const findLocations = (query) => {
     .limit(5);
 };
 
-module.exports = { findLocations, getAll, add, getOneById, remove, update, getGigsByUser };
+module.exports = {
+  findLocations,
+  getAll,
+  add,
+  getOneById,
+  remove,
+  update,
+  getGigsByUser,
+};

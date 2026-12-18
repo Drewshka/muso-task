@@ -25,6 +25,9 @@ const initialState = {
   submitError: "",
   locationResults: [],
   locationMessage: "",
+  postingType: "general",
+  instrumentNeeded: "",
+  payCad: "",
 };
 
 class FormContent extends Component {
@@ -205,6 +208,15 @@ class FormContent extends Component {
         time,
         latitude,
         longitude,
+        posting_type: this.state.postingType,
+        instrument_needed:
+          this.state.postingType === "substitute"
+            ? this.state.instrumentNeeded.trim()
+            : null,
+        pay_cad:
+          this.state.postingType === "substitute" && this.state.payCad !== ""
+            ? Number(this.state.payCad)
+            : null,
       });
       if (this.props.onPosted) {
         this.props.onPosted();
@@ -213,7 +225,9 @@ class FormContent extends Component {
       }
     } catch (error) {
       this.setState({
-        submitError: "Could not save the gig. Please try again.",
+        submitError:
+          error.response?.data?.message ??
+          "Could not save the gig. Please try again.",
       });
     }
   };
@@ -230,6 +244,53 @@ class FormContent extends Component {
           onSubmit={this.handleSubmit}
           autoComplete="off">
           <article id="container1">
+            <label
+              className="form__container-name-title"
+              htmlFor="posting-type">
+              Posting type
+            </label>
+            <select
+              id="posting-type"
+              name="postingType"
+              value={this.state.postingType}
+              onChange={this.handleChange}>
+              <option value="general">General gig</option>
+              <option value="substitute">Need a sub</option>
+            </select>
+
+            {this.state.postingType === "substitute" && (
+              <>
+                <label
+                  className="form__container-name-title"
+                  htmlFor="instrument-needed">
+                  Instrument needed
+                </label>
+                <input
+                  id="instrument-needed"
+                  name="instrumentNeeded"
+                  value={this.state.instrumentNeeded}
+                  onChange={this.handleChange}
+                  maxLength={80}
+                  placeholder="e.g. Keys"
+                  required
+                />
+
+                <label className="form__container-name-title" htmlFor="pay-cad">
+                  Pay for the gig (CAD)
+                </label>
+                <input
+                  id="pay-cad"
+                  name="payCad"
+                  type="number"
+                  min="0"
+                  max="999999.99"
+                  step="0.01"
+                  value={this.state.payCad}
+                  onChange={this.handleChange}
+                  required
+                />
+              </>
+            )}
             {/* NAME */}
             <div className="form__container-name">
               <h4 className="form__container-name-title">Gig Name</h4>

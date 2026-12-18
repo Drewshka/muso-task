@@ -122,6 +122,18 @@ function HeroGig({ gig, history, onEdit }) {
               <div className="heroGig__body">
                 <div className="heroGig__details">
                   <p className="heroGig__category">{gigProp.category}</p>
+                  {gigProp.posting_type === "substitute" && (
+                    <p>
+                      <strong>Need a sub · {gigProp.instrument_needed}</strong>
+                      {" · "}
+                      {Number(gigProp.pay_cad) === 0
+                        ? "Unpaid"
+                        : new Intl.NumberFormat("en-CA", {
+                            style: "currency",
+                            currency: "CAD",
+                          }).format(Number(gigProp.pay_cad))}
+                    </p>
+                  )}
                   <p>
                     <strong>{gigProp.venue}</strong>
                     <br />

@@ -6,6 +6,26 @@ exports.listGigs = async (req, res) => {
 };
 
 exports.postGig = async (req, res, next) => {
+  const { posting_type = "general", instrument_needed, pay_cad } = req.body;
+
+  if (!["general", "substitute"].includes(posting_type)) {
+    return res.status(400).json({ message: "Choose a valid posting type." });
+  }
+
+  if (
+    posting_type === "substitute" &&
+    (typeof instrument_needed !== "string" ||
+      !instrument_needed.trim() ||
+      instrument_needed.trim().length > 80 ||
+      !Number.isFinite(pay_cad) ||
+      pay_cad < 0 ||
+      pay_cad > 999999.99)
+  ) {
+    return res.status(400).json({
+      message:
+        "Enter an instrument and a valid amount in CAD. Use 0 for unpaid.",
+    });
+  }
   const { latitude, longitude } = req.body;
   const hasCoordinates = latitude != null || longitude != null;
 
@@ -40,7 +60,13 @@ exports.postGig = async (req, res, next) => {
     next(err);
   } else {
     try {
-      const updatedGigs = await Gig.add(req.body);
+      const updatedGigs = await Gig.add({
+        ...req.body,
+        posting_type,
+        instrument_needed:
+          posting_type === "substitute" ? instrument_needed.trim() : null,
+        pay_cad: posting_type === "substitute" ? pay_cad : null,
+      });
       res.json(updatedGigs);
     } catch (error) {
       next(error);

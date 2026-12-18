@@ -23,6 +23,7 @@ label {
 
   &__header {
     @include font("Avenir Next Regular", 600, 26px, 26px, #334155);
+
     @include tablet {
       @include font("Avenir Next Regular", 600, 28px, 28px, #334155);
     }
@@ -32,68 +33,39 @@ label {
     @include tablet {
       @include flex(space-evenly, baseline, row);
     }
-    &-name {
+
+    &-name,
+    &-description,
+    &-category,
+    &-venue,
+    &-address,
+    &-date,
+    &-time {
       &-title {
         @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
         margin-top: 0.5rem;
+
         @include tablet {
           text-align: left;
           @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
         }
       }
 
-      &-input {
-        border-radius: 4px;
-        padding: 0 12px;
-        width: 50%;
-        @include tablet {
-          width: 100%;
-        }
-      }
-
       &-error {
-        @include font("Avenir Next Regular", 400, 12px, 16px, red);
+        @include font("Avenir Next Regular", 400, 14px, 20px, #8b2929);
       }
     }
 
-    &-description {
-      &-title {
-        @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
-        margin-top: 0.5rem;
-        @include tablet {
-          text-align: left;
-          @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
-        }
-      }
-
-      &-input {
-        border-radius: 4px;
-        padding: 0 12px;
-        resize: none;
-        height: 6rem;
-        width: 50%;
-        @include tablet {
-          width: 100%;
-        }
-      }
-
-      &-error {
-        @include font("Avenir Next Regular", 400, 12px, 16px, red);
-      }
+    &-description-input {
+      height: 6rem;
+      resize: vertical;
     }
 
     &-category {
-      &-title {
-        @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
-        margin-top: 0.5rem;
-        @include tablet {
-          text-align: left;
-          @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
-        }
-      }
-
       &-list {
         @include flex(center, flex-start, row);
+        flex-wrap: wrap;
+
         @include tablet {
           @include flex(center, flex-start, column);
         }
@@ -105,56 +77,21 @@ label {
         }
       }
 
-      &-input {
-        border-radius: 4px;
-        padding: 0 12px;
-        resize: none;
-        height: 6rem;
-      }
-
-      &-error {
-        @include font("Avenir Next Regular", 400, 12px, 16px, red);
-      }
-
       #Performance,
       #Recording,
       #Education {
         @include font("Avenir Next Regular", 600, 12px, 18px, $primary2);
+
         @include tablet {
           @include font("Avenir Next Regular", 600, 16px, 20px, $primary2);
         }
       }
     }
 
-    &-venue,
-    &-address,
     &-date,
     &-time {
-      &-title {
-        @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
-        margin-top: 0.5rem;
-        @include tablet {
-          text-align: left;
-          @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
-        }
-      }
+      min-width: 0;
 
-      &-input {
-        border-radius: 4px;
-        padding: 0 12px;
-        width: 50%;
-        @include tablet {
-          width: 100%;
-        }
-      }
-
-      &-error {
-        @include font("Avenir Next Regular", 400, 12px, 16px, red);
-      }
-    }
-
-    &-date,
-    &-time {
       @include tablet {
         @include flex(center, baseline, column);
       }
@@ -162,38 +99,30 @@ label {
 
     &-button {
       margin-top: 1rem;
+
       &-submit,
       &-cancel {
         @include font("Avenir Next Regular", 600, 14px, 0px, $primary4);
         height: 3rem;
+        width: 6rem;
         min-width: 6rem;
         background-color: $primary2;
         padding: 0 8px;
-        border-radius: 4px;
-        width: 6rem;
         border: 1px solid $primary;
-        margin: 0 2px;
-        margin-bottom: 1rem;
+        border-radius: 4px;
+        margin: 0 2px 1rem;
       }
     }
   }
-}
 
-.form__schedule {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
+  label.form__container-name-title {
+    display: block;
+    margin: 0.5rem 0 0.35rem;
+  }
 
-.form__schedule label {
-  display: block;
-  margin: 0 0 0.35rem;
-}
-
-.form {
   input:not([type="radio"]):not([type="checkbox"]),
-  textarea {
+  textarea,
+  select {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -210,8 +139,21 @@ label {
     }
   }
 
-  input:not([type="radio"]):not([type="checkbox"]) {
+  input:not([type="radio"]):not([type="checkbox"]),
+  select {
     min-height: 2.75rem;
+  }
+}
+
+.form__schedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+
+  label {
+    display: block;
+    margin: 0 0 0.35rem;
   }
 }
 
