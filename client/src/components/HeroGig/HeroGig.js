@@ -54,9 +54,26 @@ function GigLocationMap({ latitude, longitude, venue }) {
   );
 }
 
-function HeroGig({ gig, history, onEdit }) {
+function HeroGig({ gig, history, onEdit, localOwnerId }) {
   let subtitle;
   const [modalIsOpen, setIsOpen] = React.useState(false);
+  const [statusError, setStatusError] = React.useState("");
+  const [savingStatus, setSavingStatus] = React.useState(false);
+
+  async function changeStatus(gigId, status) {
+    setStatusError("");
+    setSavingStatus(true);
+
+    try {
+      await axios.patch(`${apiUrl}/gigs/${gigId}/status`, { status });
+      window.location.reload();
+    } catch (error) {
+      setStatusError(
+        error.response?.data?.message || "Could not update the gig status.",
+      );
+      setSavingStatus(false);
+    }
+  }
 
   function openModal() {
     setIsOpen(true);
@@ -103,6 +120,8 @@ function HeroGig({ gig, history, onEdit }) {
     <div className="heroGig">
       <section className="heroGig__curr-gig">
         {gig.map((gigProp, i) => {
+          const filled = gigProp.availability_status === "filled";
+          const canChangeStatus = localOwnerId === Number(gigProp.userID);
           return (
             <article key={i} className="heroGig__curr-gig__card">
               <div className="heroGig__card-header">
@@ -162,6 +181,23 @@ function HeroGig({ gig, history, onEdit }) {
                       onClick={openModal}>
                       Delete Gig
                     </button>
+                    {/* Below the category */}
+                    <p>
+                      <strong>{filled ? "Filled" : "Open"}</strong>
+                    </p>
+                    {/* Inside the actions row */}
+                    {canChangeStatus && (
+                      <button
+                        className="heroGig__edit-button"
+                        type="button"
+                        disabled={savingStatus}
+                        onClick={() =>
+                          changeStatus(gigProp.id, filled ? "open" : "filled")
+                        }>
+                        {filled ? "Reopen gig" : "Mark as filled"}
+                      </button>
+                    )}
+                    {statusError && <p role="alert">{statusError}</p>}
                   </div>
                 </div>
 

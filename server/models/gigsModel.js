@@ -33,7 +33,12 @@ class SingleGig {
 const getAll = async () => {
   try {
     const data = await knex
-      .select(["gigs.*", "users.name", "users.email"])
+      .select([
+        "gigs.*",
+        "users.name",
+        "users.email",
+        "users.music_genres as poster_genres",
+      ])
       .from("gigs")
       .innerJoin("users", "users.id", "gigs.userID");
 
@@ -140,6 +145,11 @@ const findLocations = (query) => {
     .limit(5);
 };
 
+const setAvailability = (id, ownerId, status) =>
+  knex("gigs")
+    .where({ id, userID: ownerId })
+    .update({ availability_status: status });
+
 module.exports = {
   findLocations,
   getAll,
@@ -148,4 +158,5 @@ module.exports = {
   remove,
   update,
   getGigsByUser,
+  setAvailability,
 };

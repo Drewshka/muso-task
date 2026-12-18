@@ -1,74 +1,35 @@
-@use "../../styles/partials/mixins" as *;
-@use "../../styles/partials/variables" as *;
+.gig-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #c7d7eb;
+  border-radius: 6px;
+  background: #f5f8fc;
 
-.gigs {
-  &__list-title {
-    text-align: left;
-    @include font("Avenir Next Regular", 600, 22px, 15px, $primary);
-    margin: 1rem 0;
-    @include tablet {
-      @include font("Avenir Next Regular", 600, 26px, 20px, $primary);
-    }
+  legend {
+    font-size: 1rem;
   }
 
-  &__table {
-    width: 80vw;
-    box-shadow: 5px 2px 20px;
-    margin-bottom: 2rem;
-    &--headers {
-      background-color: blanchedalmond;
-      &-gig,
-      &-venue,
-      &-date,
-      &-time,
-      &-category {
-        @include font("Avenir Next Regular", 600, 20px, 24px, $primary);
-        @include tablet {
-          @include font("Avenir Next Regular", 600, 22px, 24px, $primary);
-        }
-      }
+  label {
+    display: grid;
+    gap: 0.25rem;
+    flex: 1 1 9rem;
+    min-width: 0;
+    margin: 0;
+  }
 
-      &-venue,
-      &-category {
-        display: none;
-        @include tablet {
-          display: block;
-        }
-      }
-    }
-
-    &-body-container {
-      background-color: aliceblue;
-      border-bottom: 1px solid black;
-      &-name {
-        @include font("Avenir Next Regular", 600, 16px, 18px, $primary);
-        @include tablet {
-          @include font("Avenir Next Regular", 600, 18px, 20px, $primary);
-        }
-      }
-
-      &-name a {
-        text-decoration: none;
-      }
-
-      &-venue,
-      &-date,
-      &-time,
-      &-category {
-        @include font("Avenir Next Regular", 400, 16px, 22px, $primary);
-        padding: 0 1rem;
-        @include tablet {
-          @include font("Avenir Next Regular", 400, 18px, 22px, $primary);
-        }
-      }
-
-      &-venue,
-      &-category {
-        display: none;
-        @include tablet {
-          display: block;
-        }
-      }
-    }
+  input,
+  select,
+  button {
+    min-height: 2.5rem;
+    min-width: 0;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    background: #fff;
+    color: #0f2340;
   }
 }

@@ -1,13 +1,17 @@
 import axios from "axios";
 import L from "leaflet";
+import { useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 
 export default function EventsMap() {
   const mapElement = useRef(null);
+  const { search } = useLocation();
+  const selectedGigId = new URLSearchParams(search).get("gig");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    setError("");
     const map = L.map(mapElement.current).setView([43.6532, -79.3832], 13);
     const controller = new AbortController();
 
@@ -21,6 +25,7 @@ export default function EventsMap() {
       .then(({ data }) => {
         if (controller.signal.aborted) return;
 
+        let selectedMarker;
         data.forEach((gig) => {
           if (gig.latitude == null || gig.longitude == null) return;
 
@@ -34,12 +39,23 @@ export default function EventsMap() {
           address.textContent = gig.address;
           popup.append(title, venue, address);
 
-          L.circleMarker([Number(gig.latitude), Number(gig.longitude)], {
-            radius: 8,
+          const selected = String(gig.id) === selectedGigId;
+          const marker = L.circleMarker([Number(gig.latitude), Number(gig.longitude)], {
+            radius: selected ? 11 : 8,
+            color: selected ? "#0f2340" : "#3388ff",
+            fillOpacity: selected ? 0.65 : 0.2,
           })
             .addTo(map)
             .bindPopup(popup);
+          if (selected) selectedMarker = marker;
         });
+
+        if (selectedMarker) {
+          map.setView(selectedMarker.getLatLng(), 16);
+          selectedMarker.bringToFront().openPopup();
+        } else if (selectedGigId) {
+          setError("This gig has no available map pin.");
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setError("Could not load gigs.");
@@ -49,7 +65,7 @@ export default function EventsMap() {
       controller.abort();
       map.remove();
     };
-  }, []);
+  }, [selectedGigId]);
 
   return (
     <section

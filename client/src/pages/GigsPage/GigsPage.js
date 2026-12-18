@@ -1,6 +1,6 @@
 import "./GigsPage.scss";
 import React, { Component } from "react";
-import GigsList from "../../components/GigsList/GigsList";
+import GigsList, { sortGigs } from "../../components/GigsList/GigsList";
 import HeroGig from "../../components/HeroGig/HeroGig";
 import EditModal from "../../components/EditModal/EditModal";
 import FormModal from "../../components/FormModal/FormModal";
@@ -33,10 +33,12 @@ export default class GigsPage extends Component {
   };
 
   fetchGigDetails = () => {
-    // *sets default user to first in the array
-    let currGigId = this.props.match.params.id
-      ? this.props.match.params.id
-      : this.state.gigs[0].id;
+    const firstGig = sortGigs(this.state.gigs)[0];
+    const currGigId = this.props.match.params.id || (firstGig && firstGig.id);
+    if (currGigId == null) {
+      this.setState({ selectedGig: [] });
+      return;
+    }
 
     axios
       .get(`${gigsURL}/${currGigId}`)
@@ -76,11 +78,6 @@ export default class GigsPage extends Component {
   }
 
   render() {
-    // *filter variable -> filters out gig from gigs list which is being displayed in hero
-    const filteredGigs = this.state.selectedGig
-      ? this.state.gigs.filter((gig) => gig.id !== this.state.selectedGig.id)
-      : this.state.gigs;
-
     if (this.state.selectedGig === null) {
       return <p>Loading...</p>;
     }
@@ -116,8 +113,9 @@ export default class GigsPage extends Component {
         <HeroGig
           gig={this.state.selectedGig}
           onEdit={this.showEditModalHandler}
+          localOwnerId={canPostLocally ? devPosterId : null}
         />
-        <GigsList gigs={filteredGigs} />
+        <GigsList gigs={this.state.gigs} />
       </section>
     );
   }

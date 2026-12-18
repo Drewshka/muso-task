@@ -110,6 +110,9 @@ exports.deleteGig = async (req, res, next) => {
 
 exports.editGigDetails = async (req, res, next) => {
   console.log("req.body", req.body);
+  if (Object.prototype.hasOwnProperty.call(req.body, "availability_status")) {
+    return res.status(400).json({ message: "Use the gig status action." });
+  }
   if (
     !req.body.gigName &&
     !req.body.description &&
@@ -134,5 +137,38 @@ exports.editGigDetails = async (req, res, next) => {
     } else {
       res.json(Gig.update(req.params.id, req.body));
     }
+  }
+};
+
+exports.setGigAvailability = async (req, res, next) => {
+  const ownerId = Number(process.env.DEV_GIG_OWNER_ID);
+  const localAddresses = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+
+  if (
+    process.env.NODE_ENV === "production" ||
+    !localAddresses.includes(req.socket.remoteAddress) ||
+    !Number.isInteger(ownerId) ||
+    ownerId < 1
+  ) {
+    return res.sendStatus(403);
+  }
+
+  const { status } = req.body;
+  if (!["open", "filled"].includes(status)) {
+    return res.status(400).json({ message: "Choose open or filled." });
+  }
+
+  try {
+    const updated = await Gig.setAvailability(req.params.id, ownerId, status);
+
+    if (!updated) {
+      return res.status(404).json({
+        message: "No gig owned by your local profile was found.",
+      });
+    }
+
+    return res.json({ availability_status: status });
+  } catch (error) {
+    return next(error);
   }
 };
