@@ -40,4 +40,45 @@
       }
     }
   }
+
+  &__top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+
+    .header__title {
+      grid-column: 2;
+      margin: 0;
+    }
+  }
+
+  &__signup {
+    grid-column: 3;
+    justify-self: end;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid #17639e;
+    border-radius: 4px;
+    background: #fff;
+    color: #17639e;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    &__top {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      .header__title {
+        grid-column: 1;
+        justify-self: start;
+        font-size: 1.5rem;
+      }
+    }
+
+    &__signup {
+      grid-column: 2;
+    }
+  }
 }

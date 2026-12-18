@@ -175,8 +175,7 @@ class SignUpContent extends Component {
           id="signUp__container"
           name="myForm"
           action="POST"
-          onSubmit={this.handleSubmit}
-        >
+          onSubmit={this.handleSubmit}>
           <article id="signUp-container1">
             {/* NAME */}
             <div className="signUp__container-name">
@@ -193,8 +192,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-name-error"
                 id="nameError"
-                name="nameError"
-              >
+                name="nameError">
                 {this.state.nameError}
               </div>
             </div>
@@ -215,8 +213,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-address-error"
                 id="addressError"
-                name="addressError"
-              >
+                name="addressError">
                 {this.state.addressError}
               </div>
             </div>
@@ -237,8 +234,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-city-error"
                 id="cityError"
-                name="cityError"
-              >
+                name="cityError">
                 {this.state.cityError}
               </div>
             </div>
@@ -259,8 +255,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-country-error"
                 id="countryError"
-                name="countryError"
-              >
+                name="countryError">
                 {this.state.countryError}
               </div>
             </div>
@@ -282,8 +277,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-phone-error"
                 id="phoneError"
-                name="phoneError"
-              >
+                name="phoneError">
                 {this.state.phoneError}
               </div>
             </div>
@@ -304,8 +298,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-email-error"
                 id="emailError"
-                name="emailError"
-              >
+                name="emailError">
                 {this.state.emailError}
               </div>
             </div>
@@ -325,8 +318,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-instrument-error"
                 id="instrumentError"
-                name="instrumentError"
-              >
+                name="instrumentError">
                 {this.state.instrumentError}
               </div>
             </div>
@@ -345,8 +337,7 @@ class SignUpContent extends Component {
               <div
                 className="signUp__container-bio-error"
                 id="bioError"
-                name="bioError"
-              >
+                name="bioError">
                 {this.state.bioError}
               </div>
             </div>
@@ -356,17 +347,15 @@ class SignUpContent extends Component {
                 className="signUp__container-button-submit"
                 type="submit"
                 id="submit"
-                value="submit"
-              >
+                value="submit">
                 Submit
               </button>
               <button
                 onClick={this.props.hideModalHandler}
                 className="signUp__container-button-cancel"
-                type="cancel"
+                type="button"
                 id="cancel"
-                value="cancel"
-              >
+                value="cancel">
                 Cancel
               </button>
             </div>

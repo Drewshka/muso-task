@@ -2,7 +2,6 @@ import "./UsersPage.scss";
 import React, { Component } from "react";
 import Hero from "../../components/Hero/Hero";
 import UsersList from "../../components/UsersList/UsersList";
-import SignUpModal from "../../components/SignUpModal/SignUpModal";
 import EditUserModal from "../../components/EditUserModal/EditUserModal";
 import axios from "axios";
 const apiURL = "http://localhost:8080";
@@ -12,19 +11,7 @@ export default class UsersPage extends Component {
   state = {
     users: [],
     selectedUser: null,
-    showSignUpModal: false,
     showEditUserModal: false,
-  };
-
-  //*USER SIGN-UP MODAL HANDLERS
-  showSignUpModalHandler = (event) => {
-    this.setState({
-      showSignUpModal: true,
-    });
-  };
-
-  hideSignUpModalHandler = (event) => {
-    this.setState({ showSignUpModal: false });
   };
 
   //*EDIT USER MODAL HANDLERS
@@ -97,13 +84,6 @@ export default class UsersPage extends Component {
       <section className="users">
         <h2 className="users__title">Musicians</h2>
         <div className="users__button">
-          {/* SIGN-UP */}
-          <button
-            className="users__button-signUp"
-            type="button"
-            onClick={this.showSignUpModalHandler}>
-            Sign-up
-          </button>
           {/* EDIT USER */}
           <button
             className="users__button-edit"
@@ -112,11 +92,6 @@ export default class UsersPage extends Component {
             Edit User
           </button>
         </div>
-
-        <SignUpModal
-          showSignUpModal={this.state.showSignUpModal}
-          hideModalHandler={this.hideSignUpModalHandler}
-          state={this.state}></SignUpModal>
 
         <EditUserModal
           showEditUserModal={this.state.showEditUserModal}
