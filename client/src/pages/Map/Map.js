@@ -52,9 +52,11 @@ export default function EventsMap() {
   }, []);
 
   return (
-    <section aria-label="Events Map">
+    <section
+      aria-label="Events Map"
+      style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       {error && <p role="alert">{error}</p>}
-      <div ref={mapElement} style={{ height: "70vh", width: "100%" }} />
+      <div ref={mapElement} style={{ flex: 1, minHeight: "16rem" }} />
     </section>
   );
 }

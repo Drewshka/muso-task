@@ -1,5 +1,5 @@
 import "./App.scss";
-import { BrowserRouter as Router, Route, Switch, Link } from "react-router-dom";
+import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import React from "react";
 import Header from "./components/Header/Header";
 import HomePage from "./pages/HomePage/HomePage";
@@ -18,18 +18,6 @@ function App() {
   return (
     <div className="App">
       <Router onUpdate={() => window.scrollTo(0, 0)}>
-        <ul className="App__ul">
-          <li className="App__ul-item">
-            <Link to="/public" style={{ textDecoration: "none" }}>
-              Public Page
-            </Link>
-          </li>
-          <li className="App__ul-item">
-            <Link to="/protected" style={{ textDecoration: "none" }}>
-              Protected Page
-            </Link>
-          </li>
-        </ul>
         <Header />
         <AuthButton />
         <Switch>

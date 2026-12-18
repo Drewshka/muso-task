@@ -25,6 +25,33 @@ export default function Header() {
             </NavLink>
           </h1>
 
+          <ul className="header__link">
+            <li className="header__link-one">
+              <NavLink
+                to="/gigs"
+                style={{ textDecoration: "none" }}
+                activeClassName="active">
+                Gigs
+              </NavLink>
+            </li>
+            <li className="header__link-two">
+              <NavLink
+                to="/map"
+                style={{ textDecoration: "none" }}
+                activeClassName="active">
+                Events Map
+              </NavLink>
+            </li>
+            <li className="header__link-three">
+              <NavLink
+                to="/users"
+                style={{ textDecoration: "none" }}
+                activeClassName="active">
+                Find a Musician
+              </NavLink>
+            </li>
+          </ul>
+
           <button
             className="header__signup"
             type="button"
@@ -33,33 +60,6 @@ export default function Header() {
             Sign-up
           </button>
         </div>
-
-        <ul className="header__link">
-          <li className="header__link-one">
-            <NavLink
-              to="/gigs"
-              style={{ textDecoration: "none" }}
-              activeClassName="active">
-              Gigs
-            </NavLink>
-          </li>
-          <li className="header__link-two">
-            <NavLink
-              to="/map"
-              style={{ textDecoration: "none" }}
-              activeClassName="active">
-              Events Map
-            </NavLink>
-          </li>
-          <li className="header__link-three">
-            <NavLink
-              to="/users"
-              style={{ textDecoration: "none" }}
-              activeClassName="active">
-              Find a Musician
-            </NavLink>
-          </li>
-        </ul>
       </div>
 
       <SignUpModal

@@ -1,42 +1,39 @@
-import "./GigsList.scss";
+import "../UsersList/UsersList.scss";
 import { Link } from "react-router-dom";
 
-function GigsList({ gigs }) {
+export default function GigsList({ gigs }) {
   return (
-    <section className="gigs-list">
-      <h3 className="gigs__list-title">Gigs List</h3>
-      <table className="gigs__table">
-        <thead>
-          <tr className="gigs__table--headers">
-            <th className="gigs__table--headers-gig">GIG</th>
-            <th className="gigs__table--headers-venue">VENUE</th>
-            <th className="gigs__table--headers-date">DATE</th>
-            <th className="gigs__table--headers-time">TIME</th>
-            <th className="gigs__table--headers-category">CATEGORY</th>
-          </tr>
-        </thead>
-        <tbody className="gigs__table-body">
-          {gigs.map((gig, i) => {
-            return (
-              <tr key={i} className="gigs__table-body-container">
-                <td className="gigs__table-body-container-name">
+    <section className="list" aria-labelledby="gigs-list-title">
+      <h2 className="list__header" id="gigs-list-title">
+        Gigs List
+      </h2>
+
+      <div className="list__container">
+        <table className="list__table" aria-labelledby="gigs-list-title">
+          <thead>
+            <tr>
+              <th scope="col">Gig</th>
+              <th scope="col">Venue</th>
+              <th scope="col">Date</th>
+              <th scope="col">Time</th>
+              <th scope="col">Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gigs.map((gig) => (
+              <tr key={gig.id}>
+                <th scope="row">
                   <Link to={`/gigs/${gig.id}`}>{gig.gigName}</Link>
-                </td>
-                <td className="gigs__table-body-container-venue">
-                  {gig.venue}
-                </td>
-                <td className="gigs__table-body-container-date">{gig.date}</td>
-                <td className="gigs__table-body-container-time">{gig.time}</td>
-                <td className="gigs__table-body-container-category">
-                  {gig.category}
-                </td>
+                </th>
+                <td>{gig.venue}</td>
+                <td>{gig.date}</td>
+                <td>{gig.time}</td>
+                <td>{gig.category}</td>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
-
-export default GigsList;
