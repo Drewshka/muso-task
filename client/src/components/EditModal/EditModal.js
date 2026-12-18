@@ -1,16 +1,17 @@
-import "bootstrap/dist/css/bootstrap.min.css";
-import React, { Component } from "react";
+import React from "react";
+import Modal from "react-modal";
 import EditContent from "../EditContent/EditContent";
+import { gigModalStyles } from "../FormModal/FormModal";
 
-export default class EditModal extends Component {
-  render() {
-    const editContent = (
-      <EditContent
-        gig={this.props.gig}
-        hideEditModalHandler={this.props.hideEditModalHandler}
-      ></EditContent>
-    );
-    const modal = this.props.showModal ? <div>{editContent}</div> : null;
-    return <div>{modal}</div>;
-  }
+export default function EditModal({ showModal, hideEditModalHandler, gig }) {
+  return (
+    <Modal
+      isOpen={showModal}
+      onRequestClose={hideEditModalHandler}
+      appElement={document.getElementById("root")}
+      contentLabel="Edit Gig"
+      style={gigModalStyles}>
+      <EditContent gig={gig} hideEditModalHandler={hideEditModalHandler} />
+    </Modal>
+  );
 }

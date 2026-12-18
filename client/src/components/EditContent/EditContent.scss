@@ -16,8 +16,9 @@ label {
   border: 1px solid black;
   border-radius: 4px;
   padding: 1rem;
-  background-color: cornsilk;
-  width: 80vw;
+  background-color: #f5f8fc;
+  width: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
 
   &__header {
@@ -33,11 +34,11 @@ label {
     }
     &-name {
       &-title {
-        @include font("Avenir Next Regular", 600, 18px, 20px, $primary3);
+        @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
         margin-top: 0.5rem;
         @include tablet {
           text-align: left;
-          @include font("Avenir Next Regular", 600, 20px, 22px, $primary3);
+          @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
         }
       }
 
@@ -57,11 +58,11 @@ label {
 
     &-description {
       &-title {
-        @include font("Avenir Next Regular", 600, 18px, 20px, $primary3);
+        @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
         margin-top: 0.5rem;
         @include tablet {
           text-align: left;
-          @include font("Avenir Next Regular", 600, 20px, 22px, $primary3);
+          @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
         }
       }
 
@@ -83,11 +84,11 @@ label {
 
     &-category {
       &-title {
-        @include font("Avenir Next Regular", 600, 18px, 20px, $primary3);
+        @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
         margin-top: 0.5rem;
         @include tablet {
           text-align: left;
-          @include font("Avenir Next Regular", 600, 20px, 22px, $primary3);
+          @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
         }
       }
 
@@ -130,11 +131,11 @@ label {
     &-date,
     &-time {
       &-title {
-        @include font("Avenir Next Regular", 600, 18px, 20px, $primary3);
+        @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
         margin-top: 0.5rem;
         @include tablet {
           text-align: left;
-          @include font("Avenir Next Regular", 600, 20px, 22px, $primary3);
+          @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
         }
       }
 
@@ -183,10 +184,10 @@ label {
 }
 
 #venue-title {
-  @include font("Avenir Next Regular", 600, 18px, 20px, $primary3);
+  @include font("Avenir Next Regular", 600, 18px, 20px, #334155);
   margin-top: 0.5rem;
   @include tablet {
     text-align: left;
-    @include font("Avenir Next Regular", 600, 20px, 22px, $primary3);
+    @include font("Avenir Next Regular", 600, 20px, 22px, #334155);
   }
 }

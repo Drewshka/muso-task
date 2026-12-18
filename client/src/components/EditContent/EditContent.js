@@ -187,10 +187,6 @@ class EditContent extends Component {
     event.preventDefault();
 
     const isValid = this.validate();
-    // if (isValid) {
-    //   // *clear form
-    //   this.setState(initialState);
-    // }
 
     let currGigId = this.props.gig[0].id;
 
@@ -222,7 +218,7 @@ class EditContent extends Component {
   render() {
     return (
       <div className="edit">
-        <h1>What would you like to change?</h1>
+        <h1 className="edit__header">Edit Gig</h1>
         <form
           className="edit__container"
           id="edit__container"
@@ -397,7 +393,7 @@ class EditContent extends Component {
             </div>
             {/* DATE INPUT */}
             <div className="edit__container-date">
-              <h4 className="form__container-date-title">Date</h4>
+              <h4 className="edit__container-date-title">Date</h4>
               <label id="date"></label>
               <input
                 type="date"

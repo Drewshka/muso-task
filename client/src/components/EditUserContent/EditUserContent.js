@@ -24,7 +24,23 @@ const initialState = {
   bioError: "",
 };
 class EditUserContent extends Component {
-  state = initialState;
+  constructor(props) {
+    super(props);
+
+    const user = props.user[0];
+
+    this.state = {
+      ...initialState,
+      name: user.name ?? "",
+      address: user.address ?? "",
+      city: user.city ?? "",
+      country: user.country ?? "",
+      phone: user.phone ?? "",
+      email: user.email ?? "",
+      instrument: user.instrument ?? "",
+      bio: user.bio ?? "",
+    };
+  }
 
   handleChange = (event) => {
     const isCheckbox = event.target.type === "checkbox";
@@ -108,8 +124,6 @@ class EditUserContent extends Component {
 
     const isValid = this.validate();
     if (isValid) {
-      // *clear form
-      this.setState(initialState);
     }
 
     let currUserId = this.props.user[0].id;
@@ -129,12 +143,11 @@ class EditUserContent extends Component {
       })
       .then((response) => {
         console.log("response: ", response.data);
+        window.location.reload(false);
       })
       .catch((error) => {
         console.log(error.message);
       });
-
-    window.location.reload(false);
   };
 
   render() {
@@ -146,8 +159,7 @@ class EditUserContent extends Component {
           id="editUser__container"
           name="myForm"
           action="POST"
-          onSubmit={this.handleSubmit}
-        >
+          onSubmit={this.handleSubmit}>
           {/* NAME */}
           <article id="editUser-container1">
             <div className="editUser__container-name">
@@ -166,8 +178,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-name-error"
                 id="nameError"
-                name="nameError"
-              >
+                name="nameError">
                 {this.state.nameError}
               </div>
             </div>
@@ -188,8 +199,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-address-error"
                 id="addressError"
-                name="addressError"
-              >
+                name="addressError">
                 {this.state.addressError}
               </div>
             </div>
@@ -210,8 +220,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-city-error"
                 id="cityError"
-                name="cityError"
-              >
+                name="cityError">
                 {this.state.cityError}
               </div>
             </div>
@@ -232,8 +241,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-country-error"
                 id="countryError"
-                name="countryError"
-              >
+                name="countryError">
                 {this.state.countryError}
               </div>
             </div>
@@ -256,8 +264,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-phone-error"
                 id="phoneError"
-                name="phoneError"
-              >
+                name="phoneError">
                 {this.state.phoneError}
               </div>
             </div>
@@ -278,8 +285,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-email-error"
                 id="emailError"
-                name="emailError"
-              >
+                name="emailError">
                 {this.state.emailError}
               </div>
             </div>
@@ -301,8 +307,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-instrument-error"
                 id="instrumentError"
-                name="instrumentError"
-              >
+                name="instrumentError">
                 {this.state.instrumentError}
               </div>
             </div>
@@ -321,8 +326,7 @@ class EditUserContent extends Component {
               <div
                 className="editUser__container-bio-error"
                 id="bioError"
-                name="bioError"
-              >
+                name="bioError">
                 {this.state.bioError}
               </div>
             </div>
@@ -332,17 +336,15 @@ class EditUserContent extends Component {
                 className="editUser__container-button-submit"
                 type="submit"
                 id="submit"
-                value="submit"
-              >
+                value="submit">
                 Submit
               </button>
               <button
                 onClick={this.props.hideModalHandler}
                 className="editUser__container-button-cancel"
-                type="cancel"
+                type="button"
                 id="cancel"
-                value="cancel"
-              >
+                value="cancel">
                 Cancel
               </button>
             </div>

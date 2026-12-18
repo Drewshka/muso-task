@@ -343,7 +343,6 @@ class FormContent extends Component {
             {/* ADDRESS */}
             <div className="form__container-address">
               <h4 className="form__container-address-title">Address</h4>
-              {/* Formally Autocomplete */}
               <input
                 className="form__container-address-input"
                 type="text"
@@ -455,7 +454,7 @@ class FormContent extends Component {
               <button
                 onClick={this.props.hideModalHandler}
                 className="form__container-button-cancel"
-                type="cancel"
+                type="button"
                 id="cancel"
                 value="cancel">
                 Cancel

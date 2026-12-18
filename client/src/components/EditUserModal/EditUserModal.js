@@ -1,18 +1,21 @@
-import "bootstrap/dist/css/bootstrap.min.css";
-import React, { Component } from "react";
+import React from "react";
+import Modal from "react-modal";
 import EditUserContent from "../EditUserContent/EditUserContent";
+import { gigModalStyles } from "../FormModal/FormModal";
 
-export default class EditUserModal extends Component {
-  render() {
-    const editUserContent = (
-      <EditUserContent
-        user={this.props.user}
-        hideModalHandler={this.props.hideModalHandler}
-      ></EditUserContent>
-    );
-    const modal = this.props.showEditUserModal ? (
-      <div>{editUserContent}</div>
-    ) : null;
-    return <div>{modal}</div>;
-  }
+export default function EditUserModal({
+  showEditUserModal,
+  hideModalHandler,
+  user,
+}) {
+  return (
+    <Modal
+      isOpen={showEditUserModal}
+      onRequestClose={hideModalHandler}
+      appElement={document.getElementById("root")}
+      contentLabel="Edit User"
+      style={gigModalStyles}>
+      <EditUserContent user={user} hideModalHandler={hideModalHandler} />
+    </Modal>
+  );
 }
