@@ -9,19 +9,13 @@ import axios from "axios";
 const apiURL = "http://localhost:8080";
 const gigsURL = `${apiURL}/gigs`;
 
-const devPosterId =
-  process.env.NODE_ENV === "development"
-    ? Number(process.env.REACT_APP_DEV_POSTER_ID)
-    : 0;
-
-const canPostLocally = Number.isInteger(devPosterId) && devPosterId > 0;
-
 export default class GigsPage extends Component {
   state = {
     gigs: [],
     selectedGig: null,
     showModal: false,
     showPostModal: false,
+    currentUser: null,
   };
 
   showEditModalHandler = (event) => {
@@ -68,6 +62,11 @@ export default class GigsPage extends Component {
   };
 
   componentDidMount() {
+    axios
+      .get(`${apiURL}/email-auth/me`)
+      .then(({ data }) => this.setState({ currentUser: data.user }))
+      .catch(() => this.setState({ currentUser: null }));
+
     this.fetchGigs();
   }
 
@@ -78,13 +77,14 @@ export default class GigsPage extends Component {
   }
 
   render() {
+    const { currentUser } = this.state;
     if (this.state.selectedGig === null) {
       return <p>Loading...</p>;
     }
 
     return (
       <section className="gigs">
-        {canPostLocally && (
+        {currentUser && (
           <div className="gigs__header">
             <button
               className="gigs__button"
@@ -97,7 +97,7 @@ export default class GigsPage extends Component {
 
         <FormModal
           showModal={this.state.showPostModal}
-          user={[{ id: devPosterId }]}
+          user={currentUser ? [{ id: currentUser.id }] : []}
           hideModalHandler={() => this.setState({ showPostModal: false })}
           onPosted={() => {
             this.setState({ showPostModal: false });
@@ -113,7 +113,7 @@ export default class GigsPage extends Component {
         <HeroGig
           gig={this.state.selectedGig}
           onEdit={this.showEditModalHandler}
-          localOwnerId={canPostLocally ? devPosterId : null}
+          localOwnerId={currentUser ? currentUser.id : null}
         />
         <GigsList gigs={this.state.gigs} />
       </section>

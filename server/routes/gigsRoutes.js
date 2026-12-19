@@ -12,8 +12,10 @@ const express = require("express"),
   } = require("../controllers/gigsControllers");
 
 const requireGigProfile = require("../middleware/requireGigProfile");
-const { createResponse, listResponses } =
-  require("../controllers/gigResponsesController");
+const {
+  createResponse,
+  listResponses,
+} = require("../controllers/gigResponsesController");
 
 router.get("/", listGigs);
 router.get("/:id/responses", requireGigProfile, listResponses);
@@ -22,6 +24,12 @@ router.get("/locations", require("../controllers/gigLocationsController"));
 router.get("/local-profile", requireGigProfile, getGigProfile);
 router.get("/:id", getSingleGig);
 router.get("/users/:id", getGigsByUser);
+router.get(
+  "/locations",
+  requireGigProfile,
+  require("../controllers/gigLocationsController"),
+);
+router.post("/", requireGigProfile, postGig);
 router.post("/", postGig);
 router.delete("/:id", requireGigProfile, deleteGig);
 router.put("/:id", requireGigProfile, editGigDetails);

@@ -1,30 +1,44 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import SignUpModal from "../SignUpModal/SignUpModal";
+import SignInModal from "../SignInModal/SignInModal";
 import { NavLink } from "react-router-dom";
 import "./Header.scss";
 import guitar from "../../assets/icons/guitar.svg";
 
+const apiUrl = "http://localhost:8080";
+
 export default function Header() {
   const [showSignUp, setShowSignUp] = useState(false);
-  const [profile, setProfile] = useState(null);
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development") return;
-
     const controller = new AbortController();
-    fetch("http://localhost:8080/gigs/local-profile", {
-      signal: controller.signal,
-    })
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
-        if (!controller.signal.aborted) setProfile(data);
+
+    axios
+      .get(`${apiUrl}/email-auth/me`, {
+        withCredentials: true,
+        signal: controller.signal,
       })
+      .then(({ data }) => setCurrentUser(data.user))
       .catch(() => {
-        if (!controller.signal.aborted) setProfile(null);
+        if (!controller.signal.aborted) setCurrentUser(null);
       });
 
     return () => controller.abort();
   }, []);
+
+  async function signOut() {
+    try {
+      await axios.post(`${apiUrl}/email-auth/logout`, null, {
+        withCredentials: true,
+      });
+    } finally {
+      setCurrentUser(null);
+      window.location.reload();
+    }
+  }
 
   return (
     <>
@@ -72,22 +86,36 @@ export default function Header() {
           </ul>
 
           <div className="header__account">
-            {profile && (
-              <div className="header__profile">
-                <span>Local profile</span>
-                <strong>{profile.name}</strong>
-                {Number(process.env.REACT_APP_DEV_POSTER_ID) !== profile.id && (
-                  <span className="header__profile-mismatch">Client profile differs</span>
-                )}
-              </div>
+            {currentUser ? (
+              <>
+                <div className="header__profile">
+                  <span>Signed in as</span>
+                  <strong>{currentUser.name}</strong>
+                </div>
+                <button
+                  className="header__signup"
+                  type="button"
+                  onClick={signOut}>
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="header__signup"
+                  type="button"
+                  onClick={() => setShowSignIn(true)}>
+                  Sign in
+                </button>
+                <button
+                  className="header__signup"
+                  type="button"
+                  aria-expanded={showSignUp}
+                  onClick={() => setShowSignUp((open) => !open)}>
+                  Sign-up
+                </button>
+              </>
             )}
-            <button
-              className="header__signup"
-              type="button"
-              aria-expanded={showSignUp}
-              onClick={() => setShowSignUp((open) => !open)}>
-              Sign-up
-            </button>
           </div>
         </div>
       </div>
@@ -95,6 +123,15 @@ export default function Header() {
       <SignUpModal
         showSignUpModal={showSignUp}
         hideModalHandler={() => setShowSignUp(false)}
+      />
+
+      <SignInModal
+        isOpen={showSignIn}
+        onClose={() => setShowSignIn(false)}
+        onSignedIn={(user) => {
+          setCurrentUser(user);
+          window.location.reload();
+        }}
       />
     </>
   );

@@ -60,12 +60,13 @@
 
   &__account {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem 0.75rem;
-    min-width: 0;
+    gap: 0.75rem;
     margin-left: auto;
+
+    .header__signup {
+      margin-left: 0;
+    }
   }
 
   &__profile {

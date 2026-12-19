@@ -60,7 +60,6 @@ exports.postGig = async (req, res, next) => {
   }
 
   if (
-    !req.body.userID ||
     !req.body.gigName ||
     !req.body.description ||
     !req.body.category ||
@@ -78,6 +77,7 @@ exports.postGig = async (req, res, next) => {
     try {
       const updatedGigs = await Gig.add({
         ...req.body,
+        userID: req.musicianId,
         posting_type,
         instrument_needed:
           posting_type === "substitute" ? instrument_needed.trim() : null,
@@ -117,7 +117,9 @@ exports.deleteGig = async (req, res, next) => {
   try {
     const removed = await Gig.remove(req.params.id, req.musicianId);
     if (!removed) {
-      return res.status(404).json({ message: "No gig owned by your profile was found." });
+      return res
+        .status(404)
+        .json({ message: "No gig owned by your profile was found." });
     }
     return res.json(removed);
   } catch (error) {
@@ -126,8 +128,15 @@ exports.deleteGig = async (req, res, next) => {
 };
 
 const editableGigFields = [
-  "gigName", "description", "category", "venue", "address", "date", "time",
-  "latitude", "longitude",
+  "gigName",
+  "description",
+  "category",
+  "venue",
+  "address",
+  "date",
+  "time",
+  "latitude",
+  "longitude",
 ];
 
 exports.editGigDetails = async (req, res, next) => {
@@ -137,16 +146,20 @@ exports.editGigDetails = async (req, res, next) => {
   const changes = Object.fromEntries(
     editableGigFields
       .filter((field) => Object.prototype.hasOwnProperty.call(req.body, field))
-      .map((field) => [field, req.body[field]])
+      .map((field) => [field, req.body[field]]),
   );
   if (!Object.keys(changes).length) {
-    return res.status(400).json({ message: "Provide at least one editable gig field." });
+    return res
+      .status(400)
+      .json({ message: "Provide at least one editable gig field." });
   }
 
   try {
     const updated = await Gig.update(req.params.id, req.musicianId, changes);
     if (!updated) {
-      return res.status(404).json({ message: "No gig owned by your profile was found." });
+      return res
+        .status(404)
+        .json({ message: "No gig owned by your profile was found." });
     }
     return res.json(updated);
   } catch (error) {
@@ -161,11 +174,15 @@ exports.setGigAvailability = async (req, res, next) => {
   }
 
   try {
-    const updated = await Gig.setAvailability(req.params.id, req.musicianId, status);
+    const updated = await Gig.setAvailability(
+      req.params.id,
+      req.musicianId,
+      status,
+    );
 
     if (!updated) {
       return res.status(404).json({
-        message: "No gig owned by your local profile was found.",
+        message: "No gig owned by your profile was found.",
       });
     }
 

@@ -105,8 +105,10 @@ exports.deleteUserAndGigs = async (req, res, next) => {
     err.status = 400;
     next(err);
   } else {
-    let response = await User.removeUserWithGigs(req.params.id);
-    res.json(response);
+    return req.session.destroy(() => {
+      res.clearCookie("connect.sid");
+      res.json(removed);
+    });
   }
 };
 
@@ -118,6 +120,26 @@ exports.editUserDetails = async (req, res, next) => {
     });
   }
   console.log("req.body", req.body);
+
+  const editableUserFields = [
+    "name",
+    "address",
+    "city",
+    "country",
+    "phone",
+    "email",
+    "instrument",
+    "bio",
+    "profile_photo_url",
+    "music_genres",
+  ];
+
+  const changes = Object.fromEntries(
+    editableUserFields
+      .filter((field) => Object.prototype.hasOwnProperty.call(profile, field))
+      .map((field) => [field, profile[field]]),
+  );
+
   if (
     !req.body.name &&
     !req.body.address &&
@@ -134,7 +156,7 @@ exports.editUserDetails = async (req, res, next) => {
     err.status = 400;
     next(err);
   } else {
-    const updatedArray = await User.update(req.params.id, profile);
+    const updatedArray = await User.update(req.params.id, changes);
     if (!updatedArray) {
       const err = new Error("Please provide a valid id.");
       err.status = 400;

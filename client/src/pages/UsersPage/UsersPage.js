@@ -12,6 +12,7 @@ export default class UsersPage extends Component {
     users: [],
     selectedUser: null,
     showEditUserModal: false,
+    currentUser: null,
   };
 
   //*EDIT USER MODAL HANDLERS
@@ -46,6 +47,10 @@ export default class UsersPage extends Component {
   };
 
   componentDidMount() {
+    axios
+      .get(`${apiURL}/email-auth/me`, { withCredentials: true })
+      .then(({ data }) => this.setState({ currentUser: data.user }))
+      .catch(() => this.setState({ currentUser: null }));
     axios
       .get(usersURL)
       .then(({ data }) => {
@@ -91,6 +96,9 @@ export default class UsersPage extends Component {
           user={this.state.selectedUser}
           users={this.state.users}
           onEdit={this.showEditUserModalHandler}
+          currentUserId={
+            this.state.currentUser ? this.state.currentUser.id : null
+          }
         />
 
         <UsersList users={filteredUsers} />

@@ -18,7 +18,7 @@ const customStyles = {
   },
 };
 
-function Hero({ user, history, onEdit }) {
+function Hero({ user, history, onEdit, currentUserId }) {
   let subtitle;
   const [modalIsOpen, setIsOpen] = React.useState(false);
 
@@ -74,6 +74,9 @@ function Hero({ user, history, onEdit }) {
           .map((part) => part.charAt(0))
           .join("")
           .toUpperCase();
+
+        const isOwnProfile = currentUserId === Number(userProp.id);
+
         return (
           <article key={i} className="hero__curr-user__card">
             <div className="hero__profile">
@@ -95,12 +98,12 @@ function Hero({ user, history, onEdit }) {
               <div className="hero__profile-details">
                 <div className="hero__profile-heading">
                   <h2>{userProp.name}</h2>
-                  {onEdit && (
+                  {isOwnProfile && onEdit && (
                     <button
                       className="hero__edit-button"
                       type="button"
                       onClick={onEdit}>
-                      Edit User
+                      Edit Profile
                     </button>
                   )}
                 </div>
@@ -129,12 +132,14 @@ function Hero({ user, history, onEdit }) {
                       Contact musician
                     </a>
                   )}
-                  <button
-                    className="hero__delete-button"
-                    type="button"
-                    onClick={openModal}>
-                    Delete User
-                  </button>
+                  {isOwnProfile && (
+                    <button
+                      className="hero__delete-button"
+                      type="button"
+                      onClick={openModal}>
+                      Delete Profile
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
