@@ -100,15 +100,20 @@ exports.getSingleUser = async (req, res, next) => {
 };
 
 exports.deleteUserAndGigs = async (req, res, next) => {
-  if (req.params.id === undefined || !req.params.id) {
-    const err = new Error("DELETE requires valid user ID.");
-    err.status = 400;
-    next(err);
-  } else {
-    return req.session.destroy(() => {
+  try {
+    const removed = await User.removeAccount(req.params.id);
+    if (!removed) {
+      return res.status(404).json({ message: "Profile not found." });
+    }
+
+    // The account no longer exists, so end its session.
+    return req.session.destroy((error) => {
+      if (error) return next(error);
       res.clearCookie("connect.sid");
-      res.json(removed);
+      return res.json({ deleted: true });
     });
+  } catch (error) {
+    return next(error);
   }
 };
 
@@ -119,7 +124,6 @@ exports.editUserDetails = async (req, res, next) => {
       message: "Use an HTTPS photo URL and select up to four genres.",
     });
   }
-  console.log("req.body", req.body);
 
   const editableUserFields = [
     "name",
@@ -140,29 +144,16 @@ exports.editUserDetails = async (req, res, next) => {
       .map((field) => [field, profile[field]]),
   );
 
-  if (
-    !req.body.name &&
-    !req.body.address &&
-    !req.body.city &&
-    !req.body.country &&
-    !req.body.phone &&
-    !req.body.email &&
-    !req.body.instrument &&
-    !req.body.bio
-  ) {
-    const err = new Error(
-      "PUT request requires name, address, city, country, phone, email, instrument and bio attributes",
-    );
-    err.status = 400;
-    next(err);
-  } else {
-    const updatedArray = await User.update(req.params.id, changes);
-    if (!updatedArray) {
-      const err = new Error("Please provide a valid id.");
-      err.status = 400;
-      next(err);
-    } else {
-      res.json(updatedArray);
-    }
+  if (!Object.keys(changes).length) {
+    return res
+      .status(400)
+      .json({ message: "Provide at least one field to update." });
+  }
+
+  try {
+    const updated = await User.update(req.params.id, changes);
+    return res.json(updated);
+  } catch (error) {
+    return next(error);
   }
 };

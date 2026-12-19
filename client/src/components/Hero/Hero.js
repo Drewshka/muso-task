@@ -41,26 +41,20 @@ function Hero({ user, history, onEdit, currentUserId }) {
   const handleClick = (event) => {
     event.preventDefault();
 
-    let currUserId = user[0].id;
+    const currUserId = user[0].id;
 
     axios
       .delete(`${apiUrl}/users/${currUserId}`)
-      .then((response) => {
-        console.log(response.data);
-
-        return axios.get(`${apiUrl}/users`);
-      })
-      .then(({ data }) => {
-        console.log("Single Gig: ", data);
-
-        history.push("/users");
+      .then(() => {
+        alert("Your profile and its gigs were deleted.");
+        window.location.href = "/users";
       })
       .catch((error) => {
-        console.error("There was an error!", error);
+        alert(
+          error.response?.data?.message ||
+            "Could not delete the profile. Please try again.",
+        );
       });
-
-    alert("Deleted successfully");
-    window.location.reload(false);
   };
 
   return (

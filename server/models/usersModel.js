@@ -19,7 +19,6 @@ class User {
 const getAllUsers = async () => {
   try {
     const data = await knex.select("*").from("users");
-    console.log(data);
     return data;
   } catch (error) {
     console.log(error);
@@ -30,7 +29,6 @@ const getAllUsers = async () => {
 const getAllGigs = async () => {
   try {
     const data = await knex.select("*").from("gigs");
-    console.log(data);
     return data;
   } catch (error) {
     console.log(error);
@@ -53,7 +51,6 @@ const add = async (obj) => {
     user.profile_photo_url = obj.profile_photo_url ?? null;
     user.music_genres = obj.music_genres ?? null;
     const data = await knex("users").insert(user);
-    console.log(data);
     return data;
   } catch (error) {
     console.log(error);
@@ -64,7 +61,6 @@ const add = async (obj) => {
 const getOneById = async (id) => {
   try {
     const data = await knex.select("*").where("id", id).from("users");
-    console.log(data);
     return data;
   } catch (error) {
     console.log(error);
@@ -75,7 +71,6 @@ const getOneById = async (id) => {
 const remove = async (userID) => {
   try {
     const data = await knex("users").where("userID", userID).del();
-    console.log(data);
     return data;
   } catch (error) {
     console.log(error);
@@ -88,7 +83,6 @@ const removeUserWithGigs = async (id, userID) => {
     const data = await knex("users").where("id", id).del();
     const gigData = await knex("gigs").where("userID", userID).del();
     let returnData = [data, gigData];
-    console.log(data);
     return returnData;
   } catch (error) {
     console.log(error);
@@ -96,18 +90,11 @@ const removeUserWithGigs = async (id, userID) => {
   }
 };
 
-const update = async (id, data) => {
-  console.log("data parameter", data);
+const update = (id, data) => knex("users").where("id", id).update(data);
 
-  try {
-    const result = await knex("users").where("id", id).update(data);
-    console.log(result);
-    return result;
-  } catch (error) {
-    console.log(error);
-    return error;
-  }
-};
+// Foreign keys use ON DELETE CASCADE, so this also removes the user's gigs,
+// responses on those gigs, and responses they sent, all in one statement.
+const removeAccount = (id) => knex("users").where("id", id).del();
 
 module.exports = {
   getAllUsers,
@@ -116,5 +103,6 @@ module.exports = {
   getOneById,
   remove,
   removeUserWithGigs,
+  removeAccount,
   update,
 };
